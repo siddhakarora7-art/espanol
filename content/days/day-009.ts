@@ -1,0 +1,175 @@
+import type { DayLesson } from '../../src/content/schema.ts';
+import { b, choice, fix, gap, hear, match, order, say, tf, toEn, toEs, w } from '../author.ts';
+
+export const lesson: DayLesson = {
+  day: 9,
+  welcome:
+    'Appointments, trains, films, birthdays: they all need a day and a time. Today you learn to tell the time, name the days and months, and give a full date. It is a lot of small words, so work in short bursts and let the reviews do the rest.',
+  vocabulary: {
+    items: [
+      w('la hora', '¿Qué hora es?', 'What time is it?', 'Silent h: OH-rah, with one light tap.'),
+      w('el minuto', 'Cinco minutos, por favor.', 'Five minutes, please.', 'Keep the u short: mee-NOO-toh.'),
+      w('el día', '¿Qué día es hoy?', 'What day is it today?', 'Two beats: DEE-ah.', { note: 'It ends in -a but it is masculine: el día, los días.' }),
+      w('la semana', 'La semana tiene siete días.', 'A week has seven days.', 'Three even vowels: seh-MAH-nah.'),
+      w('el mes', 'Enero es un mes.', 'January is a month.', 'One beat, with a clear s.', { note: 'The plural is meses.' }),
+      w('hoy', 'Hoy es lunes.', 'Today is Monday.', 'Silent h: it sounds like "oy".'),
+      w('mañana', 'La clase es mañana.', 'The class is tomorrow.', 'ñ is one sound: mah-NYAH-nah.', { note: 'On its own it means "tomorrow". With la it means "the morning".' }),
+      w('ayer', 'Hoy es lunes. Ayer, domingo.', 'Today is Monday. Yesterday, Sunday.', 'The y is strong, and the weight is on the end: ah-YEHR.'),
+      w('la mañana', 'Son las ocho de la mañana.', 'It is eight in the morning.', 'The same word as "tomorrow", with an article.', { note: 'mañana por la mañana means "tomorrow morning".' }),
+      w('la tarde', 'La clase es a las cuatro de la tarde.', 'The class is at four in the afternoon.', 'Tap the r once: TAHR-deh.', { note: 'It covers the afternoon and the early evening.' }),
+      w('la noche', 'Son las diez de la noche.', 'It is ten at night.', 'ch as in "church".'),
+      w('ahora', 'Ahora son las tres.', 'It is three o’clock now.', 'The h is silent, so a and o meet: ah-OH-rah.', { regional: [{ region: 'Mexico, Central America', es: 'ahorita', note: 'It can mean "right now" or "some time soon".' }] }),
+    ],
+    practice: [
+      match('v1', 'Match each word with its meaning.', [['hoy', 'today'], ['ayer', 'yesterday'], ['ahora', 'now'], ['la semana', 'week'], ['el mes', 'month'], ['la hora', 'hour, time']], 'hoy and ahora are close: "today" and "now".'),
+      choice('v2', 'What does "mañana por la mañana" mean?', 'tomorrow morning', ['every morning', 'this morning', 'the day after tomorrow'], 'The first mañana is "tomorrow". The second, with la, is "the morning".'),
+      choice('v3', 'What do you hear?', 'the afternoon', ['the night', 'the morning', 'the week'], 'la tarde.', { audio: 'la tarde' }),
+      match('v4', 'Match the days.', [['lunes', 'Monday'], ['martes', 'Tuesday'], ['miércoles', 'Wednesday'], ['jueves', 'Thursday'], ['viernes', 'Friday'], ['sábado', 'Saturday'], ['domingo', 'Sunday']], 'Days take a small letter in Spanish. The week starts on Monday.', { concepts: ['dates'] }),
+      toEs('v5', 'What day is it today?', ['¿Qué día es hoy?', '¿Hoy qué día es?'], 'hoy usually goes last.', { concepts: ['dates'] }),
+    ],
+  },
+  grammar: {
+    title: 'Telling the time and giving the date',
+    explanation: [
+      'Hours are feminine because la hora is hidden behind them. One o’clock is singular: Es la una. Every other hour is plural: Son las dos, Son las diez.',
+      'Add minutes with y: Son las tres y diez. Half past is y media, and quarter past is y cuarto. For the minutes before an hour, use menos, "minus": Son las cinco menos diez.',
+      'To say when something happens, use a las, or a la una: La clase es a las nueve. This is where many learners slip. Son las nueve tells the time now. A las nueve tells you when.',
+      'A date is number, de, month: el cinco de mayo. Only the first is special: el primero de enero. For "on Monday", say el lunes, and for "on Mondays", los lunes. Spanish does not use a word for "on".',
+    ],
+    rules: [
+      'Es la una. Son las dos, las tres, las doce.',
+      'y diez, y cuarto, y media. menos diez, menos cuarto.',
+      'At a time: a la una, a las ocho. Exactly: en punto.',
+      'de la mañana, de la tarde and de la noche do the job of a.m. and p.m.',
+      'Date: el + number + de + month. Days and months take small letters.',
+    ],
+    tables: [
+      {
+        caption: 'Reading the clock',
+        head: ['Clock', 'Spanish'],
+        rows: [['1:00', 'Es la una.'], ['2:00', 'Son las dos.'], ['3:15', 'Son las tres y cuarto.'], ['6:30', 'Son las seis y media.'], ['7:20', 'Son las siete y veinte.'], ['8:45', 'Son las nueve menos cuarto.'], ['12:00', 'Son las doce en punto.']],
+      },
+      { caption: 'The months', head: ['January to June', 'July to December'], rows: [['enero', 'julio'], ['febrero', 'agosto'], ['marzo', 'septiembre'], ['abril', 'octubre'], ['mayo', 'noviembre'], ['junio', 'diciembre']] },
+      { caption: 'Numbers for the end of the month', head: ['20–23', '24–27', '28–31'], rows: [['veinte', 'veinticuatro', 'veintiocho'], ['veintiuno', 'veinticinco', 'veintinueve'], ['veintidós', 'veintiséis', 'treinta'], ['veintitrés', 'veintisiete', 'treinta y uno']] },
+    ],
+    examples: [
+      b('¿Qué hora es? Son las cuatro y media. | What time is it? It is half past four.'),
+      b('La clase es a las nueve de la mañana. | The class is at nine in the morning.'),
+      b('Hoy es martes, tres de junio. | Today is Tuesday, the third of June.'),
+      b('No hay clase el sábado. | There is no class on Saturday.'),
+      b('Es la una menos diez. | It is ten to one.'),
+    ],
+    mistakes: [
+      { wrong: 'Son las una.', right: 'Es la una.', why: 'One is singular, so both words change.' },
+      { wrong: 'La clase es son las nueve.', right: 'La clase es a las nueve.', why: '"At nine" is a las nueve. son las only tells the time now.' },
+      { wrong: 'en lunes', right: 'el lunes', why: '"On Monday" is el lunes. Spanish uses the article, not en.' },
+    ],
+    regions:
+      'In Mexico and much of Latin America, 8:45 is often un cuarto para las nueve, "a quarter to nine", and 8:50 is diez para las nueve. In Spain you will hear nueve menos cuarto. Spain also says el uno de enero.',
+    practice: [
+      gap('g1', '___ la una y media.', 'It is half past one.', 'Es', 'One o’clock is singular.', { concepts: ['telling-time'], whyWrong: { Son: 'son is for every hour except one.' } }),
+      gap('g2', '___ las ocho en punto.', 'It is eight o’clock exactly.', 'Son', 'Eight is plural.', { concepts: ['telling-time'] }),
+      gap('g3', 'La clase es ___ las diez.', 'The class is at ten.', 'a', 'Use a to say when something happens.', { concepts: ['telling-time'] }),
+      match('g4', 'Match each clock to the time.', [['4:15', 'las cuatro y cuarto'], ['4:30', 'las cuatro y media'], ['3:45', 'las cuatro menos cuarto'], ['4:05', 'las cuatro y cinco'], ['3:50', 'las cuatro menos diez']], 'y adds minutes. menos takes them away from the hour.', { concepts: ['telling-time'] }),
+      order('g5', 'Today is Friday, the tenth of May.', 'Hoy es viernes, diez de mayo.', 'Day, number, de, month.', { concepts: ['dates'] }),
+      fix('g6', 'La clase es en lunes.', 'The class is on Monday.', 'La clase es el lunes.', 'el lunes already says "on Monday".', { concepts: ['dates'] }),
+      choice('g7', 'What comes after junio?', 'julio', ['mayo', 'agosto', 'enero'], 'junio is June and julio is July. Listen for the n and the l.', { concepts: ['dates'] }),
+      toEs('g8', 'It is twenty past seven.', ['Son las siete y veinte.'], 'Hour first, then y and the minutes.', { concepts: ['telling-time'] }),
+    ],
+  },
+  listening: {
+    title: 'Three phone calls',
+    setting: 'Mateo calls Sofía about a class. Lucía calls a clinic. Carmen calls Pablo about a film. Each call fixes a day and a time.',
+    cast: { Mateo: 'mx-a', Sofía: 'mx-b', Clínica: 'mx-a', Lucía: 'mx-b', Carmen: 'es-f', Pablo: 'es-m' },
+    lines: [
+      say('Mateo: Hola, Sofía. ¿Hay clase hoy? | Hi, Sofía. Is there class today?'),
+      say('Sofía: No, hoy no. La clase es mañana, martes, a las nueve. | No, not today. The class is tomorrow, Tuesday, at nine.'),
+      say('Mateo: ¿A las nueve de la mañana? | At nine in the morning?'),
+      say('Sofía: Sí, a las nueve en punto. ¡Hasta mañana! | Yes, at nine o’clock exactly. See you tomorrow!'),
+      say('Clínica: Clínica San José, buenas tardes. | San José Clinic, good afternoon.'),
+      say('Lucía: Buenas tardes. Soy Lucía Hernández. ¿Qué día es la cita, por favor? | Good afternoon. I am Lucía Hernández. What day is the appointment, please?'),
+      say('Clínica: Un minuto, por favor. Es el jueves, seis de junio, a las cuatro y media. | One minute, please. It is on Thursday, the sixth of June, at half past four.'),
+      say('Lucía: El jueves seis, a las cuatro y media de la tarde. Gracias. | Thursday the sixth, at half past four in the afternoon. Thank you.'),
+      say('Carmen: Pablo, ¿a qué hora es la película? | Pablo, what time is the film?'),
+      say('Pablo: El sábado, a las ocho menos cuarto. | On Saturday, at a quarter to eight.'),
+      say('Carmen: ¿De la noche? | In the evening?'),
+      say('Pablo: Sí, de la noche. ¡Hasta el sábado! | Yes, in the evening. See you on Saturday!'),
+    ],
+    glosses: { clínica: 'clinic', cita: 'appointment', película: 'film' },
+    questions: [
+      choice('l1', 'When is Mateo’s class?', 'Tuesday at 9:00', ['today at 9:00', 'Tuesday at 9:30', 'Thursday at 9:00'], 'mañana, martes, a las nueve.', { concepts: ['telling-time', 'dates'] }),
+      choice('l2', 'What is the date of Lucía’s appointment?', '6 June', ['6 July', '7 June', '4 June'], 'seis de junio. junio has an n.', { concepts: ['dates'] }),
+      choice('l3', 'What time is the film?', '7:45 p.m.', ['8:15 p.m.', '8:45 p.m.', '7:15 p.m.'], 'las ocho menos cuarto is a quarter before eight.', { concepts: ['telling-time'] }),
+      choice('l4', 'What time is it?', '1:15', ['1:30', '12:45', '11:15'], 'la una y cuarto.', { audio: 'Es la una y cuarto.', concepts: ['telling-time'] }),
+      hear('l5', 'Hoy es jueves, quince de julio.', 'Today is Thursday, the fifteenth of July.', 'jueves and julio both start with a breathy j.', { concepts: ['dates'] }),
+    ],
+  },
+  speaking: {
+    focus: {
+      title: 'The j of jueves, junio and julio',
+      explanation: [
+        'This j is made at the back of the mouth, where you say k. Instead of stopping the air, let it scrape through gently. In Mexico and the Caribbean it is soft, close to a strong English h. In Spain it is rougher.',
+        'In jueves, slide straight from the j into ue: HWEH-behs. In junio and julio the last two vowels share one beat: HOO-nyoh, HOO-lyoh.',
+      ],
+      ipa: 'jueves /ˈxwe.bes/ · junio /ˈxu.njo/ · julio /ˈxu.ljo/',
+    },
+    drills: [
+      { es: 'jueves', en: 'Thursday', tip: 'j, then straight into the glide.' },
+      { es: 'junio, julio', en: 'June, July', tip: 'Only one consonant changes.' },
+      { es: 'lunes, martes, miércoles, jueves, viernes', en: 'Monday to Friday' },
+      { es: 'enero, febrero, marzo, abril, mayo, junio', en: 'January to June' },
+      { es: 'Son las dos y media.', en: 'It is half past two.' },
+      { es: 'Es la una menos cuarto.', en: 'It is a quarter to one.' },
+      { es: 'La clase es el jueves a las nueve.', en: 'The class is on Thursday at nine.', tip: 'No pause: el jueves a las nueve.' },
+    ],
+    respond: [
+      { prompt: 'Look at a clock now. Say what time it is, with de la mañana, de la tarde or de la noche.', model: b('Son las siete y diez de la tarde. | It is ten past seven in the evening.') },
+      { prompt: 'Say today’s full date: day of the week, number and month.', model: b('Hoy es miércoles, cinco de febrero. | Today is Wednesday, the fifth of February.') },
+      { prompt: 'Read these clocks aloud: 1:00, 3:30, 5:15, 8:50. Then play the model.', model: b('Es la una. Son las tres y media. Son las cinco y cuarto. Son las nueve menos diez. | It is one o’clock. It is half past three. It is quarter past five. It is ten to nine.') },
+    ],
+    selfCheck: ['I used es la only for one o’clock.', 'My j scrapes gently and does not become a k.', 'I said the date without the word "on".'],
+  },
+  reading: {
+    title: 'Mateo’s week',
+    kind: 'A timetable and a cinema listing',
+    paragraphs: [
+      b('Lunes: clase de diseño, a las nueve. Martes: café con Sofía, a las cinco y media. Miércoles: no hay clase. | Monday: design class, at nine. Tuesday: coffee with Sofía, at half past five. Wednesday: no class.'),
+      b('Jueves: clase de diseño, a las once menos cuarto. Viernes: clase, a la una. Sábado y domingo: ¡nada! | Thursday: design class, at a quarter to eleven. Friday: class, at one. Saturday and Sunday: nothing!'),
+      b('Cine Ópera. «La noche de los gatos»: del diez al veinte de marzo, a las cuatro de la tarde y a las ocho de la noche. Los lunes no hay cine. | Ópera Cinema. "The Night of the Cats": from the tenth to the twentieth of March, at four in the afternoon and at eight in the evening. No films on Mondays.'),
+    ],
+    glosses: { diseño: 'design', con: 'with', nada: 'nothing', cine: 'cinema', del: 'from the', ópera: 'opera' },
+    questions: [
+      choice('r1', 'On which weekday does Mateo have no class and no plans?', 'Wednesday', ['Tuesday', 'Thursday', 'Friday'], 'Miércoles: no hay clase.', { concepts: ['dates'] }),
+      choice('r2', 'What time is Thursday’s class?', '10:45', ['11:15', '11:45', '10:15'], 'las once menos cuarto.', { concepts: ['telling-time'] }),
+      choice('r3', 'Can he see the film on Monday 11 March?', 'No, the cinema is closed on Mondays.', ['Yes, at four.', 'Yes, at eight.', 'No, the film has finished.'], 'Los lunes no hay cine: los lunes is "on Mondays".', { concepts: ['dates'] }),
+      tf('r4', 'The film is shown twice a day.', true, 'a las cuatro de la tarde y a las ocho de la noche.', { concepts: ['telling-time'] }),
+    ],
+  },
+  writing: {
+    practice: [
+      gap('w1', 'Hoy es lunes. Mañana es ___.', 'Today is Monday. Tomorrow is Tuesday.', 'martes', 'lunes, martes, miércoles.', { concepts: ['dates'] }),
+      gap('w2', 'Hoy es sábado. Ayer, ___.', 'Today is Saturday. Yesterday, Friday.', 'viernes', 'viernes comes before sábado.', { concepts: ['dates'] }),
+      toEs('w3', 'the first of January', ['el primero de enero', 'primero de enero', 'el uno de enero'], 'Latin America says primero. Spain often says uno.', { concepts: ['dates'] }),
+      fix('w4', 'Son la una y diez.', 'It is ten past one.', 'Es la una y diez.', 'One o’clock takes es.', { concepts: ['telling-time'] }),
+    ],
+    task: {
+      prompt: 'Write three appointments for next week. Give each one a day, a date and a time in words, with de la mañana, de la tarde or de la noche.',
+      minWords: 25,
+      checklist: ['Days and months have small letters.', 'I used a las, or a la una, for the time.', 'I used el before each day.', 'All numbers are in words.'],
+      model: b('La clase es el lunes, cuatro de marzo, a las nueve de la mañana. El café con Ana es el jueves, siete de marzo, a las cinco y media de la tarde. La película es el sábado, nueve de marzo, a las ocho de la noche. | The class is on Monday, 4 March, at nine in the morning. Coffee with Ana is on Thursday, 7 March, at half past five in the afternoon. The film is on Saturday, 9 March, at eight in the evening.'),
+    },
+  },
+  quiz: [
+    gap('q1', '___ las once menos diez.', 'It is ten to eleven.', 'Son', 'Eleven is plural.', { skill: 'grammar', concepts: ['telling-time'] }),
+    choice('q2', 'When is the class?', 'Wednesday at 6:30', ['Wednesday at 7:30', 'Tuesday at 6:30', 'Friday at 6:15'], 'miércoles, a las seis y media.', { skill: 'listening', audio: 'La clase es el miércoles a las seis y media.', concepts: ['telling-time', 'dates'] }),
+    toEn('q3', 'Mañana es el primero de abril.', ['Tomorrow is the first of April.', 'Tomorrow is April first.', 'Tomorrow is April 1st.', 'Tomorrow is April the first.', 'Tomorrow is 1 April.'], 'primero is "first".', { skill: 'vocabulary', concepts: ['dates'] }),
+    toEs('q4', 'The class is at one in the afternoon.', ['La clase es a la una de la tarde.'], 'a la una, not a las una.', { skill: 'writing', concepts: ['telling-time'] }),
+    gap('q5', 'Los ___ de la semana son siete.', 'There are seven days in the week.', 'días', 'día takes -s and stays masculine: los días.', { skill: 'grammar', concepts: ['plurals', 'gender'], hint: 'día' }),
+    choice('q6', 'Which two months sound almost the same?', 'junio and julio', ['mayo and marzo', 'enero and febrero'], 'Only the n and the l separate them.', { skill: 'speaking', concepts: ['dates'] }),
+    choice('q7', 'When is there no coffee?', 'on Sundays', ['on Saturdays', 'at night', 'on Mondays'], 'Los domingos means every Sunday.', { skill: 'reading', passage: 'Hay café a las ocho de la mañana. Los domingos no hay café.', concepts: ['dates', 'hay'] }),
+  ],
+  realLife: {
+    task: 'Set one device, such as your phone’s calendar or a watch, to show Spanish dates for the week. Say the date aloud every time you look at it.',
+    phrases: [b('¿Qué hora es? | What time is it?'), b('¿A qué hora es? | What time is it at?'), b('Hoy es lunes. | Today is Monday.')],
+  },
+};

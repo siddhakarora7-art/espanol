@@ -64,7 +64,7 @@ const SHORT: Record<string, string> = {
 function adjectiveForms(word: string): string[] {
   const forms = [word];
   if (word.endsWith('o')) forms.push(`${word.slice(0, -1)}a`);
-  else if (/(or|és|ón|án|ín)$/.test(word)) forms.push(appendKeepingStress(word, 'a'));
+  else if (/(or|és|ón|án|ín|ñol)$/.test(word)) forms.push(appendKeepingStress(word, 'a'));
   const all = forms.flatMap((f) => [f, pluralize(f)]);
   if (SHORT[word]) all.push(SHORT[word]);
   return all;

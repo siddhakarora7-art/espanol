@@ -25,6 +25,8 @@ export const ExerciseSchema = z.discriminatedUnion('type', [
     prompt: text,
     /** Spanish played aloud; its text stays hidden until answered. */
     audio: text.optional(),
+    /** Spanish shown above the question. */
+    passage: text.optional(),
     options: z.array(text).min(2).max(5),
     answer: z.number().int().nonnegative(),
     whyWrong: z.record(text, text).optional(),
@@ -34,6 +36,7 @@ export const ExerciseSchema = z.discriminatedUnion('type', [
     type: z.literal('truefalse'),
     statement: text,
     audio: text.optional(),
+    passage: text.optional(),
     answer: z.boolean(),
   }),
   z.strictObject({

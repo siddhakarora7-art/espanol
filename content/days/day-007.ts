@@ -1,0 +1,167 @@
+import type { DayLesson } from '../../src/content/schema.ts';
+import { b, choice, fix, gap, hear, match, order, say, tf, toEn, toEs, w } from '../author.ts';
+
+export const lesson: DayLesson = {
+  day: 7,
+  welcome:
+    'Every Spanish noun is either masculine or feminine, including tables and pencils. It sounds like a lot to memorise, but the ending of the word gives the answer most of the time. Today you learn to read those endings, and to say "the" and "a".',
+  vocabulary: {
+    items: [
+      w('el libro', 'Es un libro de Colombia.', 'It is a book from Colombia.', 'A light tap after the b: LEE-broh.', { note: 'A library is not librería. That is a bookshop.' }),
+      w('la mesa', 'Tengo una mesa y dos sillas.', 'I have a table and two chairs.', 'Two clean vowels: MEH-sah.'),
+      w('la silla', 'Una silla, por favor.', 'A chair, please.', 'll is a y sound: SEE-yah.'),
+      w('el cuaderno', 'Tengo un cuaderno.', 'I have a notebook.', 'cua is one beat: kwah-DEHR-noh.'),
+      w('el lápiz', '¿Tienes un lápiz?', 'Do you have a pencil?', 'The accent mark puts the weight on LÁ.'),
+      w('la pluma', 'La pluma es de Lucía.', 'The pen is Lucía’s.', 'Keep the u short: PLOO-mah.', { regional: [{ region: 'Spain', es: 'el bolígrafo, el boli' }, { region: 'Colombia', es: 'el esfero' }, { region: 'Argentina', es: 'la birome, la lapicera' }] }),
+      w('la mochila', '¿Qué tienes en la mochila?', 'What do you have in your backpack?', 'ch as in "church": moh-CHEE-lah.'),
+      w('la puerta', 'La puerta, por favor.', 'The door, please.', 'ue glides: PWEHR-tah.'),
+      w('la ventana', 'La mesa de la ventana, por favor.', 'The table by the window, please.', 'v is a b sound: behn-TAH-nah.'),
+      w('el papel', '¿Tienes papel?', 'Do you have any paper?', 'It ends in l, so the weight is on the end: pah-PEHL.'),
+      w('la clase', 'Somos quince en la clase.', 'There are fifteen of us in the class.', 'The s stays an s, never a z: KLAH-seh.'),
+      w('el estudiante, la estudiante', 'Mateo es estudiante.', 'Mateo is a student.', 'Start on e, not on st: ehs-too-DYAHN-teh.', { note: 'The word stays the same. Only the article changes.' }),
+    ],
+    practice: [
+      match('v1', 'Match each word with its meaning.', [['el libro', 'book'], ['la silla', 'chair'], ['el cuaderno', 'notebook'], ['la pluma', 'pen'], ['la puerta', 'door'], ['la ventana', 'window']], 'Always say the article with the word.'),
+      choice('v2', 'What do you hear?', 'backpack', ['table', 'pencil', 'paper'], 'mochila.', { audio: 'la mochila' }),
+      choice('v3', 'You want to write something down. What do you ask for?', '¿Tienes una pluma?', ['¿Tienes una silla?', '¿Tienes una ventana?', '¿Tienes una puerta?'], 'pluma is "pen".'),
+      toEs('v4', 'a pencil and a notebook', ['un lápiz y un cuaderno'], 'Both are masculine, so both take un.', { concepts: ['articles'] }),
+      choice('v5', 'Sofía is a student. How do you say "the student" about her?', 'la estudiante', ['el estudiante', 'la estudianta'], 'The noun does not change. The article does.'),
+    ],
+  },
+  grammar: {
+    title: 'Masculine, feminine, and the words for "the" and "a"',
+    explanation: [
+      'Gender in Spanish is about words, not objects. There is nothing feminine about a table. The group a noun belongs to decides which small words can stand beside it: el libro, but la mesa.',
+      'Endings are your best guide. Most nouns ending in -o are masculine, and most ending in -a are feminine. Words ending in -dad and -ción are feminine too: la ciudad. For other endings, learn the article with the word: el papel, la clase.',
+      'There are exceptions, and the common ones turn up early: el día, el idioma and el problema are masculine, and la foto is feminine because it is short for fotografía.',
+      '"The" is el, la, los or las. "A" is un or una, and unos or unas means "some". After ser, leave out "a" with professions: Soy estudiante.',
+    ],
+    rules: [
+      '-o is usually masculine: el libro, un libro.',
+      '-a is usually feminine: la mesa, una mesa.',
+      '-dad and -ción are feminine: la ciudad, la canción.',
+      'the: el, la, los, las. a or some: un, una, unos, unas.',
+      'No article for what someone does: Soy estudiante. Es estudiante.',
+    ],
+    tables: [
+      { caption: 'The four articles and their partners', head: ['Meaning', 'Masculine', 'Feminine'], rows: [['the (one)', 'el libro', 'la mesa'], ['the (several)', 'los libros', 'las mesas'], ['a', 'un libro', 'una mesa'], ['some', 'unos libros', 'unas mesas']] },
+      { caption: 'Rule breakers you already know', head: ['Word', 'Why it is worth remembering'], rows: [['el día', 'ends in -a, but masculine'], ['el idioma', 'ends in -ma, from Greek, masculine'], ['la ciudad', 'ends in -dad, always feminine']] },
+    ],
+    examples: [
+      b('¿Qué es? Es una pluma. | What is it? It is a pen.'),
+      b('Es la mochila de Mateo. | It is Mateo’s backpack.'),
+      b('Tengo un libro y una pregunta. | I have a book and a question.'),
+      b('Lucía es la amiga de Carmen. | Lucía is Carmen’s friend.'),
+      b('Soy estudiante. | I am a student.'),
+    ],
+    mistakes: [
+      { wrong: 'la idioma', right: 'el idioma', why: 'Many words ending in -ma come from Greek and are masculine.' },
+      { wrong: 'Soy un estudiante.', right: 'Soy estudiante.', why: 'Spanish drops "a" when you simply say what someone does.' },
+      { wrong: 'uno libro', right: 'un libro', why: 'uno is for counting. Before a noun it is un.' },
+    ],
+    practice: [
+      gap('g1', '___ mesa es de Lucía.', 'The table is Lucía’s.', 'La', 'mesa ends in -a: feminine.', { concepts: ['articles', 'gender'] }),
+      gap('g2', 'Tengo ___ cuaderno.', 'I have a notebook.', 'un', 'cuaderno ends in -o: masculine.', { concepts: ['articles', 'gender'], whyWrong: { uno: 'uno loses its -o before a noun.', una: 'una is for feminine nouns.' } }),
+      choice('g3', 'Which article goes with ciudad?', 'la', ['el', 'los', 'un'], 'Words ending in -dad are feminine.', { concepts: ['gender'] }),
+      choice('g4', 'Which article goes with idioma?', 'el', ['la', 'una', 'las'], 'It ends in -a, but it is one of the Greek -ma words.', { concepts: ['gender'] }),
+      fix('g5', 'Es una papel.', 'It is a piece of paper.', 'Es un papel.', 'papel is masculine.', { concepts: ['articles', 'gender'] }),
+      fix('g6', 'Tengo la libro de Ana.', 'I have Ana’s book.', 'Tengo el libro de Ana.', 'libro ends in -o: masculine.', { concepts: ['articles', 'gender'] }),
+      order('g7', 'What do you have in the backpack?', '¿Qué tienes en la mochila?', 'qué asks "what" and opens the question.', { concepts: ['articles'] }),
+      toEs('g8', 'It is a window.', ['Es una ventana.'], 'You do not need a word for "it".', { concepts: ['articles'] }),
+    ],
+  },
+  listening: {
+    title: 'First day of class',
+    setting: 'Mateo is starting a design course in Mexico City. The teacher, Elena, checks what he has brought.',
+    cast: { Elena: 'mx-b', Mateo: 'mx-a' },
+    lines: [
+      say('Elena: Buenos días. ¿Es usted Mateo Rojas? | Good morning. Are you Mateo Rojas?'),
+      say('Mateo: Sí, soy yo. Soy estudiante de la clase. | Yes, that is me. I am a student in the class.'),
+      say('Elena: Bienvenido, Mateo. ¿Qué tienes en la mochila? | Welcome, Mateo. What do you have in your backpack?'),
+      say('Mateo: Tengo un libro, un cuaderno y dos lápices. | I have a book, a notebook and two pencils.'),
+      say('Elena: Muy bien. ¿Y una pluma? | Very good. And a pen?'),
+      say('Mateo: No, no tengo pluma. ¡Perdón! | No, I do not have a pen. Sorry!'),
+      say('Elena: Una pluma para ti. ¿Tienes papel? | A pen for you. Do you have paper?'),
+      say('Mateo: Sí, en el cuaderno. ¿Y la silla? | Yes, in the notebook. And the chair?'),
+      say('Elena: La silla de la ventana es de Sofía. La silla de la puerta es la tuya. | The chair by the window is Sofía’s. The chair by the door is yours.'),
+      say('Mateo: Gracias. Una pregunta: ¿qué es? | Thank you. One question: what is that?'),
+      say('Elena: Es un libro de la clase. ¡En español! | It is a book for the class. In Spanish!'),
+    ],
+    glosses: { para: 'for', ti: 'you', tuya: 'yours' },
+    questions: [
+      choice('l1', 'What did Mateo forget?', 'a pen', ['a notebook', 'a book', 'paper'], 'No tengo pluma.'),
+      choice('l2', 'Where will Mateo sit?', 'by the door', ['by the window', 'next to the teacher'], 'La silla de la puerta es la tuya.'),
+      choice('l3', 'How many pencils does he have?', 'two', ['ten', 'twelve', 'one'], 'dos lápices.', { concepts: ['numbers-20'] }),
+      tf('l4', 'Elena says usted to Mateo from beginning to end.', false, 'She opens with ¿Es usted…?, then switches to ¿Qué tienes…?', { concepts: ['tu-usted'] }),
+      hear('l5', 'Tengo un libro y una pluma.', 'I have a book and a pen.', 'un with libro, una with pluma.', { concepts: ['articles'] }),
+    ],
+  },
+  speaking: {
+    focus: {
+      title: 'Joining the article to its noun',
+      explanation: [
+        'In natural speech, Spanish words run together. When one word ends in a vowel and the next starts with one, they share a beat: una amiga is u-na-MI-ga, not una…amiga.',
+        'A final consonant moves over to the next word too: el año sounds like e-LA-ño, and un idioma like u-ni-DIO-ma.',
+        'Practise the article and the noun as a single word. You will sound smoother, and you will remember the gender without trying.',
+      ],
+      ipa: 'una amiga /u.naˈmi.ɡa/ · el año /eˈla.ɲo/',
+    },
+    drills: [
+      { es: 'el año', en: 'the year', tip: 'e-LA-ño.' },
+      { es: 'una amiga', en: 'a friend', tip: 'The two a’s become one.' },
+      { es: 'un idioma', en: 'a language', tip: 'u-ni-DIO-ma.' },
+      { es: 'el libro y la pluma', en: 'the book and the pen' },
+      { es: 'la silla de la ventana', en: 'the chair by the window', tip: 'Every a is the same sound.' },
+      { es: '¿Qué es? Es una mochila.', en: 'What is it? It is a backpack.', tip: 'Es una joins: e-su-na.' },
+      { es: 'La estudiante tiene un cuaderno.', en: 'The student has a notebook.' },
+    ],
+    respond: [
+      { prompt: 'Point at an object near you. Ask what it is, then answer.', model: b('¿Qué es? Es una silla. | What is it? It is a chair.') },
+      { prompt: 'Someone asks: ¿Qué tienes en la mochila? Name three things, each with its article.', model: b('Tengo un libro, un cuaderno y una pluma. | I have a book, a notebook and a pen.') },
+    ],
+    selfCheck: ['I said the article with every noun.', 'There is no gap between una and amiga.', 'I checked the ending of each word before choosing un or una.'],
+  },
+  reading: {
+    title: 'What to bring',
+    kind: 'A note from the teacher',
+    paragraphs: [
+      b('Clase de diseño. La clase tiene quince estudiantes. | Design class. The class has fifteen students.'),
+      b('Para la clase: un cuaderno, dos lápices, una pluma, papel y una mochila. El libro es de la escuela, gracias. | For the class: a notebook, two pencils, a pen, paper and a backpack. The book belongs to the school, thank you.'),
+      b('En el aula: la puerta, por favor, siempre cerrada. Las ventanas, abiertas. ¡Gracias! Elena | In the classroom: the door, please, always closed. The windows, open. Thank you! Elena'),
+    ],
+    glosses: { diseño: 'design', para: 'for', escuela: 'school', aula: 'classroom', siempre: 'always', cerrada: 'closed', abiertas: 'open' },
+    questions: [
+      choice('r1', 'What should students not buy?', 'the book', ['a notebook', 'a pen', 'paper'], 'El libro es de la escuela.'),
+      choice('r2', 'How many students are there?', '15', ['5', '14', '11'], 'quince.', { concepts: ['numbers-20'] }),
+      choice('r3', 'What should stay open?', 'the windows', ['the door', 'the books'], 'Las ventanas, abiertas.'),
+      tf('r4', 'Each student needs two pens.', false, 'una pluma, but dos lápices.', { concepts: ['articles'] }),
+    ],
+  },
+  writing: {
+    practice: [
+      match('w1', 'Match each word to its article.', [['el', 'cuaderno'], ['la', 'puerta'], ['los', 'libros'], ['las', 'mesas']], 'Check two things: the ending for gender, and the -s for more than one.', { concepts: ['gender', 'articles'] }),
+      fix('w2', 'El español es la idioma de Colombia.', 'Spanish is the language of Colombia.', 'El español es el idioma de Colombia.', 'idioma is masculine, even though it ends in -a.', { concepts: ['gender'] }),
+      gap('w3', '¿Tienes ___ silla?', 'Do you have a chair?', 'una', 'silla ends in -a.', { concepts: ['articles'] }),
+      toEs('w4', 'The pen is Carmen’s.', ['La pluma es de Carmen.'], 'Spanish says "the pen is of Carmen".', { concepts: ['articles'] }),
+    ],
+    task: {
+      prompt: 'Write what you have in your bag or on your desk: at least five things, each with un or una. Then say who one of them belongs to.',
+      minWords: 15,
+      checklist: ['Every object has un or una.', 'I checked the endings: -o for un, -a for una.', 'I used de for the owner, with no apostrophe.'],
+      model: b('En la mochila tengo un libro, un cuaderno, una pluma y un lápiz. En la mesa tengo un papel. La pluma es de Ana. | In my backpack I have a book, a notebook, a pen and a pencil. On the table I have a piece of paper. The pen is Ana’s.'),
+    },
+  },
+  quiz: [
+    choice('q1', 'Which word is feminine?', 'la ciudad', ['el idioma', 'el día', 'el papel'], '-dad words are always feminine.', { skill: 'grammar', concepts: ['gender'] }),
+    gap('q2', 'Es ___ lápiz.', 'It is a pencil.', 'un', 'lápiz is masculine.', { skill: 'grammar', concepts: ['articles'] }),
+    choice('q3', 'What does the speaker have?', 'a chair', ['a window', 'a pen', 'a table'], 'silla.', { skill: 'listening', audio: 'Tengo una silla.', concepts: ['articles'] }),
+    toEn('q4', '¿Qué tienes en la mochila?', ['What do you have in your backpack?', 'What do you have in the backpack?', 'What have you got in your backpack?', 'What is in your backpack?'], 'Spanish says "the backpack" when the owner is obvious.', { skill: 'vocabulary', concepts: ['articles'] }),
+    fix('q5', 'Mateo es un estudiante.', 'Mateo is a student.', 'Mateo es estudiante.', 'No article when you say what someone does.', { skill: 'grammar', concepts: ['articles', 'ser-identity'] }),
+    choice('q6', 'How many people are in the class?', '16', ['6', '15', '12'], 'dieciséis.', { skill: 'reading', passage: 'La clase tiene dieciséis estudiantes y una ventana.', concepts: ['numbers-20'] }),
+    toEs('q7', 'the door and the window', ['la puerta y la ventana'], 'Both end in -a.', { skill: 'writing', concepts: ['articles', 'gender'] }),
+  ],
+  realLife: {
+    task: 'Put Spanish labels, with articles, on ten things in your home. Say each one whenever you walk past.',
+    phrases: [b('¿Qué es? | What is it?'), b('Es un… / Es una… | It is a…'), b('¿Tienes una pluma? | Do you have a pen?')],
+  },
+};

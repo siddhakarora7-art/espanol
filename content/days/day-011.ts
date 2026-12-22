@@ -1,0 +1,168 @@
+import type { DayLesson } from '../../src/content/schema.ts';
+import { b, choice, fix, gap, hear, match, order, say, tf, toEs, w } from '../author.ts';
+
+export const lesson: DayLesson = {
+  day: 11,
+  welcome:
+    'So far you can name things. From today you can say what they are like. Spanish adjectives change to match the noun they describe, and once your ear is used to it, a mismatch will simply sound wrong.',
+  vocabulary: {
+    items: [
+      w('rojo', 'La silla es roja.', 'The chair is red.', 'Roll the r at the start, then a breathy j: RROH-hoh.', { note: 'rojo, roja, rojos, rojas.' }),
+      w('azul', 'Tengo una mochila azul.', 'I have a blue backpack.', 'The weight is on the end: ah-SOOL.', { note: 'The same for masculine and feminine. Plural: azules.' }),
+      w('verde', 'La puerta es verde.', 'The door is green.', 'v at the start is a firm b: BEHR-deh.', { note: 'The same for masculine and feminine. Plural: verdes.' }),
+      w('blanco', 'Dos tazas blancas, por favor.', 'Two white cups, please.', 'Say b and l together: BLAHN-koh.'),
+      w('negro', 'El gato es negro.', 'The cat is black.', 'A light g with a quick tap after it: NEH-groh.', { note: 'café negro is black coffee.' }),
+      w('grande', 'Es una ciudad muy grande.', 'It is a very big city.', 'Do not drop the final e: GRAHN-deh.', { note: 'The same for masculine and feminine. Plural: grandes.' }),
+      w('pequeño', 'Tengo un perro pequeño.', 'I have a small dog.', 'qu is just k: peh-KEH-nyoh.', { note: 'Mexicans often say chico or chiquito too.' }),
+      w('nuevo', 'El cuaderno es nuevo.', 'The notebook is new.', 'nue glides, and the v is a soft b: NWEH-boh.'),
+      w('viejo', 'Es un libro viejo.', 'It is an old book.', 'Two beats: BYEH-hoh.', { note: 'Fine for things. For people it can sound rude.' }),
+      w('bonito', '¡Qué bonito!', 'How lovely!', 'A hard t with no puff of air: boh-NEE-toh.', { regional: [{ region: 'Colombia, Argentina, Chile', es: 'lindo' }] }),
+      w('bueno', 'El pan es muy bueno.', 'The bread is very good.', 'One glide: BWEH-noh.', { note: 'In Mexico people also answer the phone with ¿Bueno?' }),
+      w('malo', 'No es una pregunta mala.', 'It is not a bad question.', 'Two clean vowels: MAH-loh.'),
+    ],
+    practice: [
+      match('v1', 'Match the colours.', [['rojo', 'red'], ['azul', 'blue'], ['verde', 'green'], ['blanco', 'white'], ['negro', 'black']], 'Say each colour while looking at something that has it.'),
+      match('v2', 'Match each word to its opposite.', [['grande', 'pequeño'], ['nuevo', 'viejo'], ['bueno', 'malo'], ['blanco', 'negro']], 'Learning opposites together gives you two words for the effort of one.'),
+      choice('v3', 'What colour do you hear?', 'green', ['blue', 'black', 'white'], 'verde.', { audio: 'La ventana es verde.' }),
+      toEs('v4', 'The coffee is very good.', ['El café es muy bueno.'], 'café is masculine, so bueno.', { concepts: ['adjective-agreement'] }),
+      choice('v5', 'Someone says your home is bonita. What do they think?', 'It is lovely.', ['It is big.', 'It is new.', 'It is old.'], 'bonito, bonita means pretty or nice.'),
+    ],
+  },
+  grammar: {
+    title: 'Making adjectives match',
+    explanation: [
+      'A Spanish adjective copies two things from its noun: gender and number. An adjective that ends in -o has four forms: rojo, roja, rojos, rojas. Choose the one that fits: el libro rojo, las sillas rojas.',
+      'Adjectives ending in -e or a consonant have only two forms, because they do not change for gender: grande, grandes; azul, azules. So it is el vaso azul and la taza azul.',
+      'The match holds even when the verb comes between them: Las sillas son rojas. Think of it as an echo. The ending of the noun comes back at the end of the adjective.',
+      'If one adjective describes a masculine and a feminine noun together, use the masculine plural: El libro y la mesa son viejos.',
+    ],
+    rules: [
+      '-o has four forms: nuevo, nueva, nuevos, nuevas.',
+      '-e has two: verde, verdes.',
+      'A consonant has two: azul, azules.',
+      'Nationalities in -és and -ol add -a: inglés, inglesa; español, española.',
+      'Mixed group: masculine plural.',
+    ],
+    tables: [{
+      caption: 'The echo at work',
+      head: ['Noun', 'One', 'More than one'],
+      rows: [['libro', 'el libro rojo', 'los libros rojos'], ['silla', 'la silla roja', 'las sillas rojas'], ['vaso', 'el vaso verde', 'los vasos verdes'], ['taza', 'la taza azul', 'las tazas azules']],
+    }],
+    examples: [
+      b('Tengo dos plumas negras. | I have two black pens.'),
+      b('La ciudad es grande y bonita. | The city is big and beautiful.'),
+      b('Los niños son pequeños. | The children are small.'),
+      b('Hay una botella verde en la mesa. | There is a green bottle on the table.'),
+      b('El pan y el café son buenos. | The bread and the coffee are good.'),
+    ],
+    mistakes: [
+      { wrong: 'la mesa rojo', right: 'la mesa roja', why: 'mesa is feminine, so the adjective ends in -a.' },
+      { wrong: 'las sillas azul', right: 'las sillas azules', why: 'Two or more chairs need a plural adjective, even when gender makes no difference.' },
+      { wrong: 'una taza verda', right: 'una taza verde', why: 'Adjectives in -e never change to -a.' },
+    ],
+    practice: [
+      gap('g1', 'La mochila es ___.', 'The backpack is black.', 'negra', 'mochila is feminine.', { hint: 'negro' }),
+      gap('g2', 'Los libros son ___.', 'The books are old.', 'viejos', 'Masculine plural: -os.', { hint: 'viejo' }),
+      gap('g3', 'Hay tres botellas ___.', 'There are three blue bottles.', 'azules', 'azul ends in a consonant, so its plural is -es.', { hint: 'azul', whyWrong: { azulas: 'Adjectives ending in a consonant do not take -a.' } }),
+      gap('g4', 'Rosa y Lucía son ___.', 'Rosa and Lucía are Mexican.', 'mexicanas', 'Two women: feminine plural.', { hint: 'mexicano', concepts: ['adjective-agreement', 'ser-identity'] }),
+      fix('g5', 'Es una taza blanco.', 'It is a white cup.', 'Es una taza blanca.', 'taza ends in -a, and so does blanca.'),
+      fix('g6', 'Las ventanas son grande.', 'The windows are big.', 'Las ventanas son grandes.', 'grande needs -s in the plural.'),
+      order('g7', 'I have a small green notebook.', ['Tengo un cuaderno verde pequeño.', 'Tengo un cuaderno pequeño verde.'], 'Both adjectives follow the noun.'),
+      choice('g8', 'El vaso y la taza son…', 'blancos', ['blancas', 'blanco', 'blanca'], 'A mixed pair takes the masculine plural.'),
+    ],
+  },
+  listening: {
+    title: 'The lost property box',
+    setting: 'Lucía keeps a box of things people leave behind at the café. Three friends come looking for something.',
+    cast: { Lucía: 'mx-b', Carmen: 'es-f', Mateo: 'mx-a', Pablo: 'es-m' },
+    lines: [
+      say('Carmen: Hola, Lucía. ¿Tienes un libro rojo? Es pequeño. | Hi, Lucía. Do you have a red book? It is small.'),
+      say('Lucía: Hay dos libros rojos. ¿Es nuevo? | There are two red books. Is it new?'),
+      say('Carmen: No, es viejo. Es un libro muy bueno. | No, it is old. It is a very good book.'),
+      say('Lucía: Sí, es este. | Yes, it is this one.'),
+      say('Mateo: Lucía, ¿hay una mochila negra? No es muy grande. | Lucía, is there a black backpack? It is not very big.'),
+      say('Lucía: ¿Negra? No. Hay una mochila azul y una mochila verde. | Black? No. There is a blue backpack and a green backpack.'),
+      say('Mateo: ¡Ah, perdón! Es azul. | Ah, sorry! It is blue.'),
+      say('Pablo: Buenas tardes. ¿Tienes una botella blanca? | Good afternoon. Do you have a white bottle?'),
+      say('Lucía: Tengo tres botellas. Dos son verdes y una es blanca. | I have three bottles. Two are green and one is white.'),
+      say('Pablo: ¡La blanca! Gracias, Lucía. Es muy bonita, ¿no? | The white one! Thank you, Lucía. It is very pretty, isn’t it?'),
+    ],
+    glosses: { este: 'this one', ah: 'ah' },
+    questions: [
+      choice('l1', 'What is Carmen’s book like?', 'small, red and old', ['big, red and new', 'small, black and old'], 'rojo, pequeño, viejo.'),
+      choice('l2', 'What colour is Mateo’s backpack?', 'blue', ['black', 'green'], 'He asks for black, then remembers: Es azul.'),
+      choice('l3', 'How many green bottles does Lucía have?', 'two', ['one', 'three'], 'Dos son verdes.', { concepts: ['plurals'] }),
+      choice('l4', 'What is being described?', 'chairs', ['a chair', 'glasses', 'a cup'], 'Las sillas, with son and negras, is feminine plural.', { audio: 'Las sillas son negras y pequeñas.' }),
+      hear('l5', 'Tengo una mochila azul.', 'I have a blue backpack.', 'The z in azul is an s sound, but it is written with z.'),
+    ],
+  },
+  speaking: {
+    focus: {
+      title: 'b and v are one sound',
+      explanation: [
+        'Spanish b and v sound exactly the same. Forget the English v, with teeth on the lip. It does not exist here.',
+        'At the start of a phrase or after m or n, the sound is a firm b, with the lips fully closed: blanco, verde, un vaso.',
+        'Between vowels it softens. The lips come close but do not touch, and the air keeps moving: nuevo, la botella, ahora vivo. Imagine you are about to say b and never quite finish.',
+      ],
+      ipa: 'firm /b/ · soft [β]',
+    },
+    drills: [
+      { es: 'verde, blanco, bueno, viejo', en: 'green, white, good, old', tip: 'A firm b at the start of each.' },
+      { es: 'nuevo, nueva', en: 'new', tip: 'Soft: the lips do not close.' },
+      { es: 'un vaso blanco', en: 'a white glass', tip: 'Firm in both words. n becomes m before it: um-baso.' },
+      { es: 'la botella verde', en: 'the green bottle', tip: 'Soft in both, because a vowel comes before each.' },
+      { es: 'Las sillas rojas son nuevas.', en: 'The red chairs are new.' },
+      { es: 'La ventana es grande y bonita.', en: 'The window is big and pretty.' },
+      { es: 'Es un libro viejo, pero muy bueno.', en: 'It is an old book, but a very good one.' },
+    ],
+    respond: [
+      { prompt: 'Describe something on your table: what it is, its colour and its size.', model: b('Es una taza. Es blanca y pequeña. | It is a cup. It is white and small.') },
+      { prompt: 'You left a bag in a café. Ask whether they have it and describe it.', model: b('Perdón, ¿tienes una mochila negra? Es grande y nueva. | Excuse me, do you have a black backpack? It is big and new.') },
+    ],
+    selfCheck: ['My top teeth never touch my lip on a v.', 'The adjective ends with the same vowel as the noun where it should.', 'I said the final e of verde and grande clearly.'],
+  },
+  reading: {
+    title: 'For sale',
+    kind: 'Small ads',
+    paragraphs: [
+      b('Mesa blanca, grande, con seis sillas negras. Es vieja, pero muy bonita. Teléfono: Rosa. | White table, large, with six black chairs. It is old, but very pretty. Phone: Rosa.'),
+      b('Tengo cuatro tazas azules y cuatro vasos verdes. Son nuevos. Quince pesos cada uno. | I have four blue cups and four green glasses. They are new. Fifteen pesos each.'),
+      b('Mochila roja, pequeña, para niños. No es nueva, pero es buena. ¡Diez pesos! | Red backpack, small, for children. It is not new, but it is good. Ten pesos!'),
+      b('¿Un gato negro y pequeño? Se llama Noche. No es malo: es muy bueno con los niños. Gratis. | A small black cat? His name is Noche. He is not bad: he is very good with children. Free.'),
+    ],
+    glosses: { con: 'with', pero: 'but', pesos: 'pesos', cada: 'each', para: 'for', gratis: 'free' },
+    questions: [
+      choice('r1', 'What colour are the chairs?', 'black', ['white', 'blue', 'green'], 'seis sillas negras.'),
+      choice('r2', 'Which items are new?', 'the cups and glasses', ['the table and chairs', 'the backpack'], 'Son nuevos. It covers tazas and vasos, so it is masculine plural.'),
+      choice('r3', 'Which item costs nothing?', 'the cat', ['the backpack', 'the table'], 'Gratis.'),
+      tf('r4', 'The backpack is for adults.', false, 'para niños.'),
+    ],
+  },
+  writing: {
+    practice: [
+      fix('w1', 'Tengo dos gatos blanco.', 'I have two white cats.', 'Tengo dos gatos blancos.', 'Plural noun, plural adjective.'),
+      fix('w2', 'La puerta es nuevo.', 'The door is new.', 'La puerta es nueva.', 'puerta is feminine.'),
+      toEs('w3', 'The glasses are small.', ['Los vasos son pequeños.'], 'Masculine plural, and keep the ñ.'),
+      toEs('w4', 'The red chair is old and the blue chair is new.', ['La silla roja es vieja y la silla azul es nueva.', 'La silla roja es vieja, y la silla azul es nueva.', 'La silla roja es vieja y la azul es nueva.'], 'roja, vieja and nueva all echo silla. azul never changes for gender.'),
+    ],
+    task: {
+      prompt: 'Write two small ads for things you own. For each, give the object, its colour, its size, and whether it is new or old.',
+      minWords: 15,
+      checklist: ['Each adjective ends like its noun.', 'I checked the words in -e and the consonant endings: no -a.', 'I used es or son.'],
+      model: b('Tengo una mesa verde. Es pequeña y vieja, pero es muy bonita. También tengo dos lápices rojos. Son nuevos y buenos. | I have a green table. It is small and old, but it is very pretty. I also have two red pencils. They are new and good.'),
+    },
+  },
+  quiz: [
+    gap('q1', 'Las tazas son ___.', 'The cups are white.', 'blancas', 'Feminine plural.', { skill: 'grammar', hint: 'blanco' }),
+    choice('q2', 'Which one is correct?', 'dos vasos azules', ['dos vasos azul', 'dos vasos azulos', 'dos vaso azules'], 'Consonant + es, and the noun is plural too.', { skill: 'grammar' }),
+    choice('q3', 'What is it like?', 'old but good', ['new and good', 'old and bad', 'small but good'], 'vieja, muy buena.', { skill: 'listening', audio: 'La mesa es vieja. ¡Es muy buena!' }),
+    choice('q4', 'Which word has a soft b sound?', 'nuevo', ['verde', 'blanco', 'viejo'], 'Between vowels, b and v soften.', { skill: 'speaking' }),
+    match('q5', 'Match each word to its opposite.', [['nuevo', 'viejo'], ['malo', 'bueno'], ['negro', 'blanco'], ['pequeño', 'grande']], 'Four pairs worth knowing by heart.', { skill: 'vocabulary' }),
+    choice('q6', 'Which object fits the description?', 'a table', ['a book', 'a glass', 'a notebook'], 'roja and pequeña are feminine, and only mesa is feminine.', { skill: 'reading', passage: 'Es roja, pequeña y muy bonita.', concepts: ['gender', 'adjective-agreement'] }),
+    toEs('q7', 'There are three black dogs.', ['Hay tres perros negros.'], 'Both noun and adjective take -s.', { skill: 'writing', concepts: ['adjective-agreement', 'plurals'] }),
+  ],
+  realLife: {
+    task: 'Describe everything you are wearing: colour, and whether it is old or new. Look up the clothes you do not know, or point and say es rojo, es nueva.',
+    phrases: [b('Es muy bonito. | It is very nice.'), b('Es grande y nuevo. | It is big and new.'), b('¿Tienes uno azul? | Do you have a blue one?')],
+  },
+};

@@ -8,7 +8,7 @@ const NAMES = new Set(
   ('Ana Andrés Beatriz Camila Carlos Carmen Carolina Clara Cristina Daniel Diana Diego Elena '
     + 'Emilia Emilio Fernanda Fernando Gabriela Hugo Inés Isabel Javier Jorge José Juan Julia '
     + 'Laura Lucas Lucía Luis Manuel Marcos María Mariana Mario Marta Martín Mateo Miguel Natalia '
-    + 'Nicolás Pablo Patricia Paula Pedro Rafael Raúl Ricardo Roberto Rosa Santiago Sara Sebastián '
+    + 'Nicolás Nico Andrea Pablo Patricia Paula Pedro Rafael Ramón Raúl Ricardo Roberto Rosa Santiago Sara Sebastián '
     + 'Silvia Sofía Tomás Valentina Valeria Verónica Víctor Ximena').split(' '),
 );
 

@@ -1,6 +1,6 @@
 # ESPAÑOL: architecture and implementation plan
 
-Status: **approved**. Stage 1 of 8 is complete: see [the curriculum](CURRICULUM.md).
+Status: **approved**. Stages 1 and 2 of 8 are complete: see [the curriculum](CURRICULUM.md). Days 1–20 are written and recorded.
 Date: 23 December 2026
 
 ## 1. What this is
@@ -276,7 +276,7 @@ Mastery can lapse if later answers fall.
 | `es_ES-davefx` | Spain | CC0 |
 | `es_ES-sharvard` | Spain, one male and one female | CC BY 3.0, credited in the app |
 
-Expected size is roughly 100–150 MB, well inside GitHub's limits. **Before rendering thousands of clips I will give you samples to approve.** Other regional accents are described and shown in IPA. They are not imitated with the wrong voice.
+Phase 1 came to 31 MB for 63 minutes of speech. Later phases have longer texts, so expect roughly 200–300 MB in total, not the 100–150 MB first estimated. That is still well inside GitHub's limits, and the app downloads one phase at a time. **Before rendering thousands of clips I will give you samples to approve.** Other regional accents are described and shown in IPA. They are not imitated with the wrong voice.
 
 **Playback:** bundled clip first, then an offline device voice, then a clear message. Controls cover voice, speed (0.5× to 1.25×), whole sentence, word by word, and syllables.
 

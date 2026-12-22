@@ -37,7 +37,7 @@ export const phase1: PhaseSource = [
         ],
         new: {
           'soft-consonants': 'P: h, j, g, ñ, ll and qu',
-          naming: ['C: Giving and asking names', { forms: 'me te se llamo llamas llama cómo', verbs: 'llamar' }],
+          naming: ['C: Giving and asking names', { forms: 'me te se llamo llamas llama cómo el la', verbs: 'llamar' }],
         },
         again: 'vowels greetings',
         words: `el nombre=name; el apellido=surname; el amigo, la amiga=friend; el señor=sir, Mr;
@@ -85,7 +85,10 @@ export const phase1: PhaseSource = [
           'L: Write down a name that is spelled aloud',
         ],
         new: {
-          alphabet: 'P: The alphabet and letter names',
+          alphabet: ['P: The alphabet and letter names', {
+            forms: 'a be ce de e efe ge hache i jota ka ele eme ene eñe o pe cu erre ese te u ve uve doble equis '
+              + 'ye zeta acento con arroba punto guion',
+          }],
           'stress-accents': 'P: Where the stress falls and what an accent mark does',
           'tu-usted': ['C: Tú and usted', { forms: 'está cómo' }],
         },
@@ -176,7 +179,7 @@ export const phase1: PhaseSource = [
           'R: Say what there is in a picture or place',
         ],
         new: {
-          plurals: 'G: Plural nouns',
+          plurals: ['G: Plural nouns', { forms: 'tienen' }],
           hay: ['G: Hay: there is, there are', { forms: 'hay cuántas', verbs: 'haber' }],
         },
         again: 'articles gender numbers-20',
@@ -201,7 +204,8 @@ export const phase1: PhaseSource = [
           'telling-time': ['G: Telling the time', { forms: 'son las la y menos media cuarto punto al' }],
           dates: ['G: Days, months and dates', {
             forms: 'lunes martes miércoles jueves viernes sábado sábados domingo domingos enero febrero marzo '
-              + 'abril mayo junio julio agosto septiembre octubre noviembre diciembre primero',
+              + 'abril mayo junio julio agosto septiembre octubre noviembre diciembre primero '
+              + 'veintiuno veintidós veintitrés veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve treinta',
           }],
         },
         again: 'numbers-20 plurals articles',

@@ -101,7 +101,7 @@ export function validLesson(): DayLesson {
       practice: many(4),
       task: { prompt: 'Write', minWords: 10, checklist: ['a', 'b', 'c'], model: { es: 'Leo.', en: 'x' } },
     },
-    quiz: many(5),
+    quiz: many(6),
     realLife: { task: 'Do', phrases: [{ es: 'Hoy.', en: 'x' }, { es: 'Por favor.', en: 'x' }] },
   };
 }

@@ -87,6 +87,40 @@ describe('checkLesson', () => {
       .toMatch(/more than one match/);
   });
 
+  it('rejects matching articles that fit the same noun', () => {
+    expect(put({ type: 'match', prompt: 'x', pairs: [['el', 'libro'], ['un', 'lápiz'], ['la', 'mesa'], ['las', 'casas']] }))
+      .toContain('more than one match is right');
+  });
+
+  it('rejects a passage or a recording with an untaught word', () => {
+    const base = { type: 'choice' as const, prompt: 'x', options: ['a', 'b'], answer: 0 };
+    expect(put({ ...base, passage: 'Una casa cara.' })).toContain('not been taught: cara');
+    expect(put({ ...base, audio: 'Una casa cara.' })).toContain('not been taught: cara');
+  });
+
+  it('rejects a completed gap that needs an untaught word', () => {
+    expect(put({ type: 'gap', sentence: 'La ___ cara.', en: 'x', accepted: ['casa'] })).toContain('not been taught: cara');
+  });
+
+  it('rejects a lesson that practises nothing from earlier days', () => {
+    const later = structuredClone(syllabus);
+    later.days[0]!.revisits = ['articles'];
+    const lesson = validLesson();
+    const found = () => checkLesson(lesson, later).map((p) => p.message).join();
+    expect(found()).toContain('practises nothing from earlier days');
+    lesson.quiz[0] = { ...lesson.quiz[0]!, concepts: ['articles'] };
+    expect(found()).toBe('');
+  });
+
+  it('holds a checkpoint to enough questions in every skill', () => {
+    const later = structuredClone(syllabus);
+    Object.assign(later.days[0]!, { kind: 'checkpoint', revisits: ['articles'] });
+    const found = checkLesson(validLesson(), later).map((p) => p.message).join();
+    expect(found).toContain('has 6 questions, expected at least 20');
+    expect(found).toContain('has only 0 reading questions');
+    expect(found).toContain('never tests "articles"');
+  });
+
   it('rejects a Spanish answer that needs an untaught word', () => {
     expect(put({ type: 'translate', to: 'es', prompt: 'the cloud', accepted: ['la nube'] })).toMatch(/nube/);
   });

@@ -27,6 +27,10 @@ PAD_SECONDS = 0.12
 SILENCE = 0.01
 PEAK = 0.89
 LOUDNESS = 0.12
+# Piper sometimes rushes a short phrase. Anything this short must stay under this many letters a second.
+SHORT = 30
+MAX_PACE = 14.0
+GOOD_PACE = 11.0
 _loaded = {}
 
 
@@ -58,13 +62,25 @@ def level(samples):
     return array.array("h", (int(s * gain) for s in samples))
 
 
+def letters(text):
+    return max(1, sum(c.isalpha() for c in text))
+
+
+def pace(samples, rate, text):
+    return letters(text) / max(0.05, len(samples) / rate - 2 * PAD_SECONDS)
+
+
+def rushed(samples, rate, text):
+    return letters(text) <= SHORT and pace(samples, rate, text) > MAX_PACE
+
+
 def problems(samples, rate, text):
     if not samples:
         return ["empty"]
     seconds = len(samples) / rate
     loudness = math.sqrt(sum(s * s for s in samples) / len(samples)) / 32767
     clipped = sum(1 for s in samples if abs(s) >= 32767) / len(samples)
-    per_letter = (seconds - 2 * PAD_SECONDS) / max(1, sum(c.isalpha() for c in text))
+    per_letter = 1 / pace(samples, rate, text)
     found = []
     if loudness < 0.01:
         found.append(f"nearly silent ({loudness:.3f})")
@@ -72,6 +88,8 @@ def problems(samples, rate, text):
         found.append(f"clipped ({clipped:.2%})")
     if not 0.03 < per_letter < 0.30:
         found.append(f"unlikely length ({seconds:.2f}s)")
+    if rushed(samples, rate, text):
+        found.append(f"rushed ({pace(samples, rate, text):.1f} letters a second)")
     return found
 
 
@@ -82,14 +100,19 @@ def render(job):
         return clip["id"], None, []
     from piper_tts import SynthesisConfig
     model, speaker = VOICES[clip["voice"]]
-    config = SynthesisConfig(speaker_id=speaker, length_scale=1 / clip.get("speed", 1.0))
+    stretch = 1 / clip.get("speed", 1.0)
     with tempfile.TemporaryDirectory() as tmp:
         raw = Path(tmp) / "clip.wav"
-        with wave.open(str(raw), "wb") as f:
-            load(model, voice_dir).synthesize_wav(clip["text"], f, syn_config=config)
-        with wave.open(str(raw), "rb") as f:
-            rate = f.getframerate()
-            samples = level(trim(array.array("h", f.readframes(f.getnframes())), rate))
+        for _ in range(4):
+            config = SynthesisConfig(speaker_id=speaker, length_scale=stretch)
+            with wave.open(str(raw), "wb") as f:
+                load(model, voice_dir).synthesize_wav(clip["text"], f, syn_config=config)
+            with wave.open(str(raw), "rb") as f:
+                rate = f.getframerate()
+                samples = level(trim(array.array("h", f.readframes(f.getnframes())), rate))
+            if not rushed(samples, rate, clip["text"]):
+                break
+            stretch *= min(1.6, pace(samples, rate, clip["text"]) / GOOD_PACE)
         found = problems(samples, rate, clip["text"])
         with wave.open(str(raw), "wb") as f:
             f.setnchannels(1)

@@ -11,7 +11,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "check": "node scripts/check-content.ts",
-    "curriculum": "node scripts/write-curriculum.ts"
+    "preview:lessons": "node scripts/preview.ts",
+    "curriculum": "node scripts/write-curriculum.ts",
+    "coverage": "node scripts/check-content.ts --coverage --no-audio"
   },
   "dependencies": {
     "react": "^19.3.1",

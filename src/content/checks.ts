@@ -2,7 +2,7 @@ import { conjugate, conjugateReflexive, type Person, type Tense } from '../langu
 import { verbs } from '../../content/verbs.ts';
 import { coverage, tensesTaught } from './coverage.ts';
 import { DayLessonSchema, type DayLesson, type Exercise } from './schema.ts';
-import type { Syllabus } from './syllabus-types.ts';
+import type { DayKind, Skill, Syllabus } from './syllabus-types.ts';
 import { tokenize, usesWord } from './words.ts';
 
 export interface Problem {
@@ -13,12 +13,23 @@ export interface Problem {
 /** Share of a reading or dialogue that may be neither taught nor explained. */
 const MAX_UNEXPLAINED = 0.05;
 export const WORDS_PER_LESSON = 12;
+/** Questions an assessment needs before its result means anything. */
+const MIN_QUIZ: Record<DayKind, number> = { lesson: 6, checkpoint: 20, 'phase-final': 32, final: 60 };
+const ASSESSED: Skill[] = ['vocabulary', 'grammar', 'listening', 'reading', 'writing'];
+const MIN_PER_SKILL = 3;
 
 const normal = (s: string) =>
   s.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu, '').replace(/\s+/g, ' ').trim();
 const sameWords = (a: string, b: string) =>
   normal(a).split(' ').sort().join(' ') === normal(b).split(' ').sort().join(' ');
 const repeated = (list: string[]) => list.filter((x, i) => list.indexOf(x) !== i);
+
+/** el and un, or la and una, in one matching exercise: either would fit the same nouns. */
+const sharedArticle = (pairs: [string, string][]) => {
+  const left = new Set(pairs.map(([a]) => normal(a)));
+  return [['el', 'un'], ['la', 'una'], ['los', 'unos'], ['las', 'unas']]
+    .some(([a, b]) => left.has(a!) && left.has(b!));
+};
 
 function checkVerb(
   verb: { inf: string; tense: Tense; person: Person; reflexive?: boolean | undefined },
@@ -27,7 +38,10 @@ function checkVerb(
 ): { problem: string } | { form: string } {
   const spec = verbs[verb.inf];
   if (!spec) return { problem: `the conjugator does not know "${verb.inf}"` };
-  if (!tensesTaught(day, syllabus).includes(verb.tense)) {
+  // Ser and tener are taught as whole verbs before the present tense is.
+  const taughtWhole = verb.tense === 'present' && syllabus.days.some((d) =>
+    d.day <= day && d.introduces.some((id) => syllabus.concepts[id]?.verbs?.includes(verb.inf)));
+  if (!taughtWhole && !tensesTaught(day, syllabus).includes(verb.tense)) {
     return { problem: `${verb.tense} has not been taught by day ${day}` };
   }
   const make = verb.reflexive ? conjugateReflexive : conjugate;
@@ -43,6 +57,9 @@ function checkExercise(e: Exercise, day: number, syllabus: Syllabus, extra: stri
   for (const id of e.concepts ?? []) {
     if (!syllabus.concepts[id]) found.push(`unknown concept "${id}"`);
   }
+
+  if ('audio' in e && e.audio) mustBeTaught(e.audio);
+  if ('passage' in e && e.passage) mustBeTaught(e.passage);
 
   switch (e.type) {
     case 'choice': {
@@ -60,6 +77,7 @@ function checkExercise(e: Exercise, day: number, syllabus: Syllabus, extra: stri
     }
     case 'gap': {
       if (e.sentence.split('___').length !== 2) found.push('needs exactly one blank, written ___');
+      else mustBeTaught(e.sentence.replace('___', e.accepted[0]!));
       if (e.verb) {
         const result = checkVerb(e.verb, day, syllabus);
         if ('problem' in result) found.push(result.problem);
@@ -91,6 +109,7 @@ function checkExercise(e: Exercise, day: number, syllabus: Syllabus, extra: stri
         const twice = repeated(e.pairs.map((p) => normal(p[side])));
         if (twice.length) found.push(`"${twice[0]}" has more than one match`);
       }
+      if (sharedArticle(e.pairs)) found.push('two articles fit the same noun, so more than one match is right');
       break;
     case 'dictation':
       mustBeTaught(e.es);
@@ -163,6 +182,25 @@ export function checkLesson(input: unknown, syllabus: Syllabus): Problem[] {
   for (const { block, exercise } of all) {
     for (const message of checkExercise(exercise, day, syllabus, Object.keys(glosses))) {
       report(`${block} ${exercise.id}`, message);
+    }
+  }
+
+  if (lesson.quiz.length < MIN_QUIZ[plan.kind]) {
+    report('quiz', `has ${lesson.quiz.length} questions, expected at least ${MIN_QUIZ[plan.kind]}`);
+  }
+  const practised = new Set(all.flatMap((x) => x.exercise.concepts ?? []));
+  if (plan.kind === 'lesson' && plan.revisits.length && !plan.revisits.some((id) => practised.has(id))) {
+    report('', `practises nothing from earlier days (${plan.revisits.join(', ')})`);
+  }
+  if (plan.kind !== 'lesson') {
+    for (const skill of ASSESSED) {
+      const count = lesson.quiz.filter((e) => e.skill === skill).length;
+      if (count < MIN_PER_SKILL) report('quiz', `has only ${count} ${skill} questions`);
+    }
+    for (const id of plan.revisits) {
+      if (syllabus.concepts[id]?.area === 'grammar' && !practised.has(id)) {
+        report('quiz', `never tests "${id}"`);
+      }
     }
   }
 

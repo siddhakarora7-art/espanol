@@ -2,7 +2,7 @@
 
 A 120-day Spanish course that runs in the browser, works offline, and keeps your progress on your own device. No accounts, API keys or running costs.
 
-**Status: Stage 1 of 8.** The syllabus, lesson format and Spanish language rules are finished and tested. The lessons and the app itself are not built yet.
+**Status: Stage 2 of 8.** The syllabus is complete, and Days 1–20 are written, checked and recorded. Days 21–120 and the app itself are not built yet.
 
 - [Architecture and build plan](docs/ARCHITECTURE.md)
 - [The full 120-day curriculum](docs/CURRICULUM.md)
@@ -15,6 +15,8 @@ Requires Node 24 or later.
 npm install
 npm test          # language rules, content checks, syllabus
 npm run check     # checks the syllabus and every written lesson
+npm run coverage  # how much of each text uses words already taught
+npm run preview:lessons  # writes lesson-preview.html, to read and hear every lesson
 npm run build     # type check and production build
 npm run curriculum  # regenerates docs/CURRICULUM.md from the syllabus
 ```
@@ -24,10 +26,23 @@ npm run curriculum  # regenerates docs/CURRICULUM.md from the syllabus
 | Folder | Contents |
 |---|---|
 | `content/syllabus` | What each of the 120 days teaches |
+| `content/days` | The written lessons, one file a day. `content/author.ts` has the helpers they use |
 | `content/verbs.ts` | Verb data for the conjugator |
 | `src/language` | Syllables, stress, IPA and conjugation |
 | `src/content` | Lesson format and the checks every lesson must pass |
+| `public/audio` | Recorded clips, one folder per phase. Each file is named after its text and voice |
 | `scripts/tts` | Audio rendering with Piper. Build-time only |
+
+## Recording audio
+
+Changing any Spanish text changes the name of its clip, so `npm run check` fails until the new line is recorded and the old file is deleted. Recording needs Python with `piper-tts` and the voice files listed in `scripts/tts/render.py`:
+
+```bash
+node scripts/audio-manifest.ts manifest.json
+python scripts/tts/render.py manifest.json public/audio --voices VOICE_FOLDER
+```
+
+Clips that already exist are skipped. The recorder reports any clip that is silent, distorted, rushed or an unlikely length.
 
 ## Credits
 
