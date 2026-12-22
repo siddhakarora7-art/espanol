@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks';
-import { useReducedMotion } from 'motion/react';
+import { useReducedMotion } from 'motion/react-sync';
 import { useEffect, useSyncExternalStore } from 'react';
 import { doneDays, nextDay, skippedDays, type LessonProgress } from '../engine/course.ts';
 import { summarise, type Summary } from '../engine/summary.ts';

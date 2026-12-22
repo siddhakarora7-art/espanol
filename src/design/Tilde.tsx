@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { motion } from 'motion/react-sync';
 import { useMemo } from 'react';
 import { useStillness } from '../app/hooks.ts';
 import { slices, stroke, TILDE } from './tilde.ts';

@@ -288,6 +288,9 @@ test('tapping a word explains it', async ({ page }) => {
 
 test('tiles can be dragged into order', async ({ page }) => {
   await enter(page, { route: '/day/2/lesson?at=grammar' });
+  // Everything an exercise needs must arrive with the lesson. Code fetched later would leave a slow connection with tiles that don't drag.
+  const late: string[] = [];
+  page.on('request', (r) => { if (r.url().endsWith('.js')) late.push(r.url().split('/').at(-1)!); });
   const steps = await stepsFor(2);
   const target = steps.find((s) => s.kind === 'exercise' && s.exercise.type === 'order')!;
   await takeLesson(page, 2, { from: 'explain', until: target.id });
@@ -310,6 +313,7 @@ test('tiles can be dragged into order', async ({ page }) => {
   expect(await order()).toEqual(['cómo', 'se', 'llama']);
   await line.getByRole('button', { name: 'se, take out' }).click();
   await expect.poll(order).toEqual(['cómo', 'llama']);
+  expect(late).toEqual([]);
 });
 
 test('answers can be given from the keyboard', async ({ page }) => {

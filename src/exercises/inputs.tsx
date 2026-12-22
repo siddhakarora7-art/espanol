@@ -1,4 +1,5 @@
-import { motion } from 'motion/react';
+// The version that loads dragging with the page. The usual one fetches it when a tile first appears, so an early drag did nothing.
+import { motion } from 'motion/react-sync';
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type RefObject } from 'react';
 import { shuffle } from '../content/hash.ts';
 import type { Exercise } from '../content/schema.ts';
@@ -113,6 +114,9 @@ export function OptionAnswer({ options, chosen, answer, reveal, onChoose, label 
 export function OrderAnswer({ words, value, onChange, locked }: { words: string[]; value: number[]; onChange: (order: number[]) => void; locked: boolean }) {
   const line = useRef<HTMLDivElement>(null);
   const tiles = useRef(new Map<number, HTMLElement>());
+  // Letting go of a dragged tile can also count as a tap, which would move it again. Reset by the press itself:
+  // on a busy device the library's own "tap started" can arrive after "drag started".
+  const dragged = useRef(false);
   const place = (tile: number, x: number, y: number) => {
     const box = line.current?.getBoundingClientRect();
     if (!box) return;
@@ -129,8 +133,9 @@ export function OrderAnswer({ words, value, onChange, locked }: { words: string[
     <motion.button
       key={index} layout ref={(el) => { if (el) tiles.current.set(index, el); }} type="button" disabled={locked}
       drag={!locked} dragSnapToOrigin dragElastic={1} dragMomentum={false} whileDrag={{ zIndex: 5, scale: 1.05 }} transition={{ duration: 0.18 }}
+      onPointerDown={() => { dragged.current = false; }} onKeyDown={() => { dragged.current = false; }} onDragStart={() => { dragged.current = true; }}
       onDragEnd={(e) => { const p = 'clientX' in e ? e : undefined; if (p) place(index, p.clientX, p.clientY); }}
-      onTap={() => onChange(placed ? value.filter((t) => t !== index) : [...value, index])}
+      onTap={() => { if (!dragged.current) onChange(placed ? value.filter((t) => t !== index) : [...value, index]); }}
       aria-label={`${words[index]}, ${placed ? 'take out' : 'add'}`} lang="es"
       className="es relative min-h-11 touch-none rounded-control border border-soft bg-raised px-3.5 py-1.5 text-lead! select-none hover:border-ink disabled:border-line"
     >

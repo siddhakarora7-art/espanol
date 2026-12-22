@@ -1,4 +1,4 @@
-import { motion } from 'motion/react';
+import { motion } from 'motion/react-sync';
 import type { ReactNode } from 'react';
 import { Navigate, useNavigate, useParams } from 'react-router';
 import { useStillness } from '../../app/hooks.ts';

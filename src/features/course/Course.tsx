@@ -1,4 +1,4 @@
-import { AnimatePresence, motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react-sync';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { syllabus } from '../../../content/syllabus/index.ts';

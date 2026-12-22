@@ -1,4 +1,4 @@
-import { MotionConfig } from 'motion/react';
+import { MotionConfig } from 'motion/react-sync';
 import { createHashRouter } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { Course } from '../features/course/Course.tsx';
