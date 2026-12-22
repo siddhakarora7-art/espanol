@@ -5,7 +5,7 @@ const site = process.env.SITE;
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
-  workers: '85%',
+  workers: '60%',
   reporter: [['line']],
   use: { baseURL: site ?? 'http://localhost:4173/' },
   ...(site ? {} : { webServer: { command: 'npm run preview -- --port 4173 --strictPort', url: 'http://localhost:4173/', reuseExistingServer: false } }),

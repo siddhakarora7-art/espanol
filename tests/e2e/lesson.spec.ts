@@ -198,9 +198,15 @@ test('the dashboard shows exactly what the saved records say', async ({ page }) 
   await chart.hover({ position: { x: 3, y: 60 } });
   await expect(chart.getByRole('status')).toContainText(`${s.growth[0]!.met} Met`);
   await chart.focus();
+  await page.keyboard.press('Home');
   await page.keyboard.press('ArrowRight');
+  await expect(chart.getByRole('status')).toContainText(`${s.growth[1]!.met} Met`);
   await page.keyboard.press('End');
-  await expect(chart.getByRole('status')).not.toBeEmpty();
+  await expect(chart.getByRole('status')).toContainText(`${s.growth.at(-1)!.met} Met`);
+  // The readout stays when the page scrolls the chart away from a resting mouse.
+  await page.evaluate(() => scrollBy({ top: 250, behavior: 'instant' }));
+  await page.waitForTimeout(200);
+  await expect(chart.getByRole('status')).toContainText(`${s.growth.at(-1)!.met} Met`);
   await page.getByText('Show as a table').first().click();
   await expect(page.getByRole('group', { name: 'Words met and learned, as a table' }).getByRole('row')).toHaveCount(s.growth.length + 1);
 });
@@ -407,12 +413,15 @@ for (const [theme, day] of [['dark', 2], ['light', 17], ['dark', 5]] as const) {
 }
 
 test('accessibility checks pass on the dashboard and practice pages with real history', async ({ page }) => {
+  // Twelve full scans, which are slow when many browsers share one computer.
+  test.setTimeout(120_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const theme of ['dark', 'light']) {
     await enter(page, { theme });
     await seed(page, history(20, Date.now()));
     for (const route of ['/progress', '/practice', '/practice/words', '/practice/speaking', '/', '/day/4']) {
-      await visit(page, route);
+      // Straight to the new page: opening it first would cancel its downloads half way.
+      await page.evaluate((to) => window.history.replaceState(null, '', `#${to}`), route);
       await page.reload();
       await expect(title(page)).toBeVisible();
       await page.waitForTimeout(200);

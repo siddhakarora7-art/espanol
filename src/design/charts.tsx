@@ -26,12 +26,14 @@ function Plot({ label, dates, xs, top, unit, columns, children, wide }: {
         <div
           role="group" tabIndex={0} aria-label={`${label}. Use the arrow keys to read each date.`} className="relative h-52 touch-pan-y"
           onPointerMove={(e) => { const box = e.currentTarget.getBoundingClientRect(); setAt(nearest((e.clientX - box.left) / box.width)); }}
-          onPointerLeave={() => setAt(undefined)} onBlur={() => setAt(undefined)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setAt(dates.length - 1); }}
+          // Scrolling can slide the chart out from under a resting mouse. That must not wipe what the keyboard is showing.
+          onPointerLeave={(e) => { if (!e.currentTarget.matches(':focus-visible')) setAt(undefined); }} onBlur={() => setAt(undefined)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setAt(dates.length - 1); }}
           onKeyDown={(e) => {
-            const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-            if (!by) return;
+            const last = dates.length - 1, now = at ?? last + 1;
+            const to = { ArrowRight: now + 1, ArrowLeft: now - 1, Home: 0, End: last }[e.key];
+            if (to === undefined) return;
             e.preventDefault();
-            setAt(Math.min(dates.length - 1, Math.max(0, (at ?? dates.length) + by)));
+            setAt(Math.min(last, Math.max(0, to)));
           }}
         >
           {[0, 50, 100].map((y) => <div key={y} className="absolute inset-x-0 h-px bg-line" style={{ top: `${y}%` }} />)}
