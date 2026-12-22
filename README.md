@@ -1,11 +1,12 @@
 # ESPAÑOL
 
-A 120-day Spanish course that runs in the browser, works offline, and keeps your progress on your own device. No accounts, API keys or running costs.
+A 120-day Spanish course that runs in the browser and keeps your progress on your own device. It is being built to work offline too. No accounts, API keys or running costs.
 
-**Status: Stage 2 of 8.** The syllabus is complete, and Days 1–20 are written, checked and recorded. Days 21–120 and the app itself are not built yet.
+**Status: Stage 3 of 8.** The syllabus is complete, and Days 1–20 are written, checked and recorded. The app has its design, introduction, Today, Course, Day and Settings screens. You can’t take a lesson in it yet: the lesson player is Stage 4. Offline use and backups are Stage 5.
 
 - [Architecture and build plan](docs/ARCHITECTURE.md)
 - [The full 120-day curriculum](docs/CURRICULUM.md)
+- [Design notes](docs/DESIGN.md)
 
 ## Working on it
 
@@ -13,11 +14,13 @@ Requires Node 24 or later.
 
 ```bash
 npm install
-npm test          # language rules, content checks, syllabus
+npm run dev       # the app, at http://localhost:5173
+npm test          # language rules, content checks, syllabus, contrast
 npm run check     # checks the syllabus and every written lesson
 npm run coverage  # how much of each text uses words already taught
 npm run preview:lessons  # writes lesson-preview.html, to read and hear every lesson
 npm run build     # type check and production build
+npm run test:e2e  # browser tests of the built site. Build first; needs: npx playwright install chromium webkit
 npm run curriculum  # regenerates docs/CURRICULUM.md from the syllabus
 ```
 
@@ -30,6 +33,10 @@ npm run curriculum  # regenerates docs/CURRICULUM.md from the syllabus
 | `content/verbs.ts` | Verb data for the conjugator |
 | `src/language` | Syllables, stress, IPA and conjugation |
 | `src/content` | Lesson format and the checks every lesson must pass |
+| `src/design` | Colours, type, the tilde and shared controls |
+| `src/engine` | Course rules, with no browser code |
+| `src/services` | Saved progress, settings, audio and storage protection |
+| `src/app`, `src/features` | Navigation and the screens |
 | `public/audio` | Recorded clips, one folder per phase. Each file is named after its text and voice |
 | `scripts/tts` | Audio rendering with Piper. Build-time only |
 

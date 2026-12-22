@@ -1,6 +1,6 @@
 # ESPAÑOL: architecture and implementation plan
 
-Status: **approved**. Stages 1 and 2 of 8 are complete: see [the curriculum](CURRICULUM.md). Days 1–20 are written and recorded.
+Status: **approved**. Stages 1 to 3 of 8 are complete: see [the curriculum](CURRICULUM.md) and [the design notes](DESIGN.md). Days 1–20 are written and recorded, and the app has its main screens.
 Date: 23 December 2026
 
 ## 1. What this is

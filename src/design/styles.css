@@ -1,0 +1,131 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Archivo'; font-weight: 100 900; font-stretch: 62% 125%; font-display: swap;
+  src: url('@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Alegreya'; font-weight: 400 900; font-display: swap;
+  src: url('@fontsource-variable/alegreya/files/alegreya-latin-wght-normal.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Gentium Plus'; font-display: swap;
+  src: url('@fontsource/gentium-plus/files/gentium-plus-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0-FF;
+}
+@font-face {
+  font-family: 'Gentium Plus'; font-display: swap;
+  src: url('@fontsource/gentium-plus/files/gentium-plus-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+100-2FF, U+1D00-1DBF;
+}
+@font-face {
+  font-family: 'Gentium Plus'; font-display: swap;
+  src: url('@fontsource/gentium-plus/files/gentium-plus-greek-400-normal.woff2') format('woff2');
+  unicode-range: U+370-3FF;
+}
+
+@theme inline {
+  --color-*: initial;
+  --color-ground: var(--ground);
+  --color-raised: var(--raised);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-field: var(--field);
+  --color-on-field: var(--on-field);
+  --color-on-field-soft: var(--on-field-soft);
+  --color-accent: var(--accent);
+  --color-swatch: var(--swatch);
+  --color-good: var(--good);
+  --color-bad: var(--bad);
+
+  --font-*: initial;
+  --font-en: 'Archivo', system-ui, sans-serif;
+  --font-es: 'Alegreya', Georgia, serif;
+  --font-ipa: 'Gentium Plus', 'Alegreya', serif;
+
+  --text-*: initial;
+  --text-small: 0.9375rem;
+  --text-small--line-height: 1.45;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.6;
+  --text-lead: 1.3125rem;
+  --text-lead--line-height: 1.45;
+  --text-title: 1.75rem;
+  --text-title--line-height: 1.2;
+  --text-head: clamp(2.25rem, 1.6rem + 2.6vw, 3.5rem);
+  --text-head--line-height: 1.05;
+
+  --radius-*: initial;
+  --radius-control: 4px;
+}
+
+/* tokens:start (read by tests/app/contrast.test.ts) */
+:root {
+  color-scheme: dark;
+  --ground: #222325; --raised: #2d2e31; --line: #46484c;
+  --ink: #edece8; --soft: #b0b0ae;
+  --good: #7fcf9b; --bad: #f59a8c;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --ground: #f5f6f6; --raised: #e8eaeb; --line: #b9bdc0;
+  --ink: #202124; --soft: #54575b;
+  --good: #1d6b3b; --bad: #a92a1b;
+}
+[data-phase='1'] { --field: #24408e; --on-field: #f3f1ea; --on-field-soft: #c9d2ec; --accent: #9db3f7; --swatch: #4a6fd0; }
+[data-phase='2'] { --field: #a63c14; --on-field: #fbf3ea; --on-field-soft: #fbdcc9; --accent: #f3946a; --swatch: #d9582a; }
+[data-phase='3'] { --field: #f0a30a; --on-field: #251a05; --on-field-soft: #4a3408; --accent: #f5b43a; --swatch: #f0a30a; }
+[data-phase='4'] { --field: #8c1337; --on-field: #fbeef0; --on-field-soft: #f3c6d1; --accent: #f28fa9; --swatch: #d0305f; }
+[data-phase='5'] { --field: #17645b; --on-field: #eef7f3; --on-field-soft: #bfe2d8; --accent: #72c9ba; --swatch: #2a9283; }
+[data-phase='6'] { --field: #bcc4cb; --on-field: #1d2226; --on-field-soft: #3b444b; --accent: #c3cbd2; --swatch: #bcc4cb; }
+[data-theme='light'] [data-phase='1'] { --accent: #24408e; --swatch: #24408e; }
+[data-theme='light'] [data-phase='2'] { --accent: #a63c14; --swatch: #a63c14; }
+[data-theme='light'] [data-phase='3'] { --accent: #7d5200; --swatch: #b57500; }
+[data-theme='light'] [data-phase='4'] { --accent: #8c1337; --swatch: #8c1337; }
+[data-theme='light'] [data-phase='5'] { --accent: #17645b; --swatch: #17645b; }
+[data-theme='light'] [data-phase='6'] { --accent: #4b565f; --swatch: #7c8891; }
+/* tokens:end */
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 5rem; }
+  body {
+    background: var(--ground); color: var(--ink);
+    font-family: var(--font-en); font-size: var(--text-body); line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 2px; }
+  h1:focus { outline: none; }
+}
+
+@utility es { font-family: var(--font-es); font-size: 1.12em; }
+@utility wide { font-stretch: 112%; }
+/* Clear of the notch and the home indicator. */
+@utility safe-x { padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
+@utility column { width: 100%; max-width: 68rem; margin-inline: auto; }
+
+/* A Spanish headline fills the width it has, in two lines at most on wide screens, and leaves
+   room for what follows on short ones. --fit is its longest word, or its share of the lines. */
+@utility headline {
+  font-family: var(--font-es); font-weight: 800; line-height: 0.98; letter-spacing: -0.015em;
+  font-size: clamp(2.25rem, calc(100cqw / (var(--fit) * 0.54)), var(--tallest, min(10.5rem, 20svh)));
+}
+
+/* Moving between pages: the pigment field and the tilde carry over, the rest cross-fades. */
+::view-transition-group(*) { animation-duration: 260ms; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: 160ms; }
+
+/* No transitions at all: even an instant one makes inherited colours arrive a frame late at each level. */
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
+    animation-duration: 0.01ms !important; transition: none !important; scroll-behavior: auto !important;
+  }
+}
+[data-motion='reduce'] {
+  &, & *, & *::before, & *::after, &::view-transition-group(*), &::view-transition-old(*), &::view-transition-new(*) {
+    animation-duration: 0.01ms !important; transition: none !important; scroll-behavior: auto !important;
+  }
+}

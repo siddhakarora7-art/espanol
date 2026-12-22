@@ -1,0 +1,49 @@
+import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
+import { phaseOf } from '../content/phases.ts';
+import { Icon, type IconName } from '../design/Icon.tsx';
+import { COURSE_DAYS } from '../engine/course.ts';
+import { useCourse } from './hooks.ts';
+
+const PLACES: { to: string; label: string; icon: IconName }[] = [
+  { to: '/', label: 'Today', icon: 'today' },
+  { to: '/course', label: 'Course', icon: 'course' },
+  { to: '/settings', label: 'Settings', icon: 'settings' },
+];
+
+/** The frame around every page: a bar along the bottom on phones, a rail down the side from 768px. */
+export function Layout() {
+  const { status, next } = useCourse();
+  const inDay = useLocation().pathname.startsWith('/day/');
+  return (
+    <div data-phase={phaseOf(next ?? COURSE_DAYS)} className="min-h-dvh pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-24">
+      <a href="#content" onClick={(e) => { e.preventDefault(); document.getElementById('content')?.focus(); }} className="fixed top-2 left-2 z-20 -translate-y-20 rounded-control bg-ink px-4 py-2 text-ground focus:translate-y-0">
+        Skip to content
+      </a>
+      <nav
+        aria-label="Main" style={{ viewTransitionName: 'nav' }}
+        className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] md:inset-y-0 md:right-auto md:w-24 md:border-t-0 md:border-r md:pt-6"
+      >
+        <ul className="flex md:flex-col md:gap-2">
+          {PLACES.map(({ to, label, icon }) => (
+            <li key={to} className="flex-1">
+              <NavLink
+                to={to} end viewTransition
+                className={({ isActive }) => `flex min-h-17 flex-col items-center justify-center gap-1 text-small ${isActive || (inDay && to === '/course') ? 'font-semibold text-accent' : 'text-soft hover:text-ink'}`}
+              >
+                <Icon name={icon} />
+                {label}
+              </NavLink>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      {status === 'failed' && (
+        <p role="alert" className="border-b border-bad bg-raised py-3 text-body safe-x">
+          This browser window can’t save your progress. Private browsing often blocks it, so open ESPAÑOL in a normal window before you start.
+        </p>
+      )}
+      <main id="content" tabIndex={-1} className="outline-none"><Outlet /></main>
+      <ScrollRestoration />
+    </div>
+  );
+}

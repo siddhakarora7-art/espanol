@@ -1,0 +1,58 @@
+/** Small settings, kept in LocalStorage. Learning progress lives in the database instead. */
+export const THEMES = ['dark', 'light', 'system'] as const;
+export const SPEEDS = [0.7, 0.85, 1] as const;
+export const MOTIONS = ['system', 'reduce'] as const;
+
+export interface Preferences {
+  theme: (typeof THEMES)[number];
+  speed: (typeof SPEEDS)[number];
+  motion: (typeof MOTIONS)[number];
+  welcomed: boolean;
+}
+
+export const DEFAULTS: Preferences = { theme: 'dark', speed: 1, motion: 'system', welcomed: false };
+const KEY = 'espanol.preferences';
+
+/** Keeps every valid setting and replaces anything damaged or unknown with its default. */
+export function readPreferences(stored: string | null): Preferences {
+  let raw: Record<string, unknown> = {};
+  try {
+    const parsed: unknown = JSON.parse(stored ?? '{}');
+    if (parsed && typeof parsed === 'object') raw = parsed as Record<string, unknown>;
+  } catch { /* Damaged settings fall back to the defaults. */ }
+  const pick = <T>(allowed: readonly T[], value: unknown, fallback: T) => (allowed.includes(value as T) ? (value as T) : fallback);
+  return {
+    theme: pick(THEMES, raw.theme, DEFAULTS.theme),
+    speed: pick(SPEEDS, raw.speed, DEFAULTS.speed),
+    motion: pick(MOTIONS, raw.motion, DEFAULTS.motion),
+    welcomed: raw.welcomed === true,
+  };
+}
+
+const load = () => {
+  try { return readPreferences(localStorage.getItem(KEY)); } catch { return DEFAULTS; }
+};
+
+let current = load();
+const listeners = new Set<() => void>();
+
+export const preferences = {
+  get: () => current,
+  set(change: Partial<Preferences>) {
+    current = { ...current, ...change };
+    // With storage blocked, settings still apply until the page closes.
+    try { localStorage.setItem(KEY, JSON.stringify(current)); } catch { /* handled above */ }
+    listeners.forEach((tell) => tell());
+  },
+  subscribe(listener: () => void) {
+    listeners.add(listener);
+    return () => void listeners.delete(listener);
+  },
+};
+
+// Another tab changed a setting.
+globalThis.addEventListener?.('storage', (e) => {
+  if (e.key !== KEY) return;
+  current = load();
+  listeners.forEach((tell) => tell());
+});

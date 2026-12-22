@@ -1,9 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { App } from './app/App.tsx';
+import './design/styles.css';
 
-// Placeholder entry point. The interface is built in Stage 3.
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <h1 lang="es">ESPAÑOL</h1>
+    <App />
   </StrictMode>,
 );
