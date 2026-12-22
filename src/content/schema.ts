@@ -10,7 +10,7 @@ const common = {
   id: z.string().regex(/^[a-z]+\d+[a-z]?$/, 'use a short id such as "g3"'),
   /** Defaults to the block the exercise sits in. */
   skill: z.enum(SKILLS).optional(),
-  /** Defaults to the concepts the day introduces. */
+  /** In grammar practice, defaults to the concepts the day introduces. Elsewhere, to none. */
   concepts: z.array(text).min(1).optional(),
   /** Defaults to the level of the day. */
   cefr: z.enum(CEFR).optional(),

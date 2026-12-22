@@ -2,7 +2,9 @@
 
 A 120-day Spanish course that runs in the browser and keeps your progress on your own device. It is being built to work offline too. No accounts, API keys or running costs.
 
-**Status: Stage 3 of 8.** The syllabus is complete, and Days 1–20 are written, checked and recorded. The app has its design, introduction, Today, Course, Day and Settings screens. You can’t take a lesson in it yet: the lesson player is Stage 4. Offline use and backups are Stage 5.
+**Status: Stage 4 of 8.** The syllabus is complete, and Days 1–20 are written, checked and recorded. You can take all 20 in the app: lessons, checkpoints and the phase final, with spaced review, speaking practice and a progress page. Offline use and backups are Stage 5, so until then your progress exists only in the browser you study in.
+
+**Open it: <https://siddhakarora7-art.github.io/espanol/>**
 
 - [Architecture and build plan](docs/ARCHITECTURE.md)
 - [The full 120-day curriculum](docs/CURRICULUM.md)
@@ -15,7 +17,7 @@ Requires Node 24 or later.
 ```bash
 npm install
 npm run dev       # the app, at http://localhost:5173
-npm test          # language rules, content checks, syllabus, contrast
+npm test          # language rules, content checks, scoring, review and saving
 npm run check     # checks the syllabus and every written lesson
 npm run coverage  # how much of each text uses words already taught
 npm run preview:lessons  # writes lesson-preview.html, to read and hear every lesson
@@ -34,11 +36,25 @@ npm run curriculum  # regenerates docs/CURRICULUM.md from the syllabus
 | `src/language` | Syllables, stress, IPA and conjugation |
 | `src/content` | Lesson format and the checks every lesson must pass |
 | `src/design` | Colours, type, the tilde and shared controls |
-| `src/engine` | Course rules, with no browser code |
-| `src/services` | Saved progress, settings, audio and storage protection |
-| `src/app`, `src/features` | Navigation and the screens |
+| `src/engine` | Answer checking, lesson steps, spaced repetition, skill status and the progress summary. No browser code |
+| `src/services` | Saved progress, review selection, recording, playback and settings. Every change to saved learning goes through `record.ts` |
+| `src/exercises` | The exercise types and their feedback |
+| `src/app`, `src/features` | Navigation and the screens. `features/lesson` is the lesson player |
+| `tests/e2e` | Browser tests. `driver.ts` takes whole lessons the way a person would |
 | `public/audio` | Recorded clips, one folder per phase. Each file is named after its text and voice |
 | `scripts/tts` | Audio rendering with Piper. Build-time only |
+
+## Publishing
+
+Every push to `main` runs the checks, builds the site and tests it in Chrome's engine on GitHub. If everything passes, the new version goes live a few minutes later. If anything fails, the site stays as it was. The workflow is in `.github/workflows/deploy.yml`, and Settings > Pages has its source set to GitHub Actions.
+
+GitHub doesn't test Safari's engine, so run `npm run build && npm run test:e2e` on a Mac before pushing. To test the live site:
+
+```bash
+SITE=https://siddhakarora7-art.github.io/espanol/ npx playwright test
+```
+
+Progress is saved in each visitor's own browser. Updating the site doesn't touch it, and nothing is sent to GitHub.
 
 ## Recording audio
 
@@ -53,4 +69,4 @@ Clips that already exist are skipped. The recorder reports any clip that is sile
 
 ## Credits
 
-Speech is generated with [Piper](https://github.com/OHF-Voice/piper1-gpl). The Sharvard voice is based on the [Sharvard Corpus](https://datashare.ed.ac.uk/handle/10283/574), CC BY 3.0.
+Speech is generated with [Piper](https://github.com/OHF-Voice/piper1-gpl). The Sharvard voice is based on the [Sharvard Corpus](https://datashare.ed.ac.uk/handle/10283/574), CC BY 3.0. The typefaces are Alegreya, Archivo and Gentium Plus, under the SIL Open Font License. Their licences are in `public/licences`.

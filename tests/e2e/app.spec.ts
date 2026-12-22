@@ -76,7 +76,7 @@ test('all 120 days open, fit the screen and show their own plan', async ({ page 
 
 test('nothing is wider than the screen, down to the smallest phones', async ({ page }) => {
   await enter(page, { done: 36 });
-  const longest = ['/', '/course', '/settings', '/day/90', '/day/37', '/day/119', '/day/12', '/nowhere', '/welcome', '/welcome/2', '/welcome/3', '/welcome/4'];
+  const longest = ['/', '/course', '/practice', '/practice/words', '/practice/speaking', '/progress', '/settings', '/day/90', '/day/37', '/day/119', '/day/12', '/nowhere', '/welcome', '/welcome/2', '/welcome/3', '/welcome/4'];
   for (const width of [320, 375, 430, 767, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 700 });
     for (const route of longest) {
@@ -154,7 +154,7 @@ test('everything works from the keyboard', async ({ page, browserName }) => {
   await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
   await page.keyboard.press('Enter');
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Open Day 1' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Start Day 1' })).toBeFocused();
   await visit(page, '/course');
   const band = page.getByRole('button', { name: /Everyday communication/ });
   await band.focus();
@@ -167,7 +167,7 @@ test('everything works from the keyboard', async ({ page, browserName }) => {
 });
 
 const AREAS = {
-  'the main pages': ['/', '/course', '/settings', '/nowhere'],
+  'the main pages': ['/', '/course', '/practice', '/practice/words', '/practice/speaking', '/progress', '/settings', '/nowhere'],
   'the introduction': ['/welcome', '/welcome/2', '/welcome/3', '/welcome/4'],
   'every phase': ['/day/1', '/day/21', '/day/41', '/day/61', '/day/81', '/day/101'],
 };

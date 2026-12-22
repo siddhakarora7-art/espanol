@@ -38,6 +38,17 @@ Alegreya looks smaller than Archivo at the same size, so `<Es>` sets it 12% larg
 - 4px corners on controls. No shadows, no gradients behind text.
 - A bottom bar on phones and a rail from 768px.
 
+## Lessons
+
+- One thing on screen at a time, with the action bar fixed at the bottom. Enter moves on, number keys choose.
+- The field shrinks to a strip, and its tilde has seven slices: the parts of the hour.
+- Feedback is a coloured rule, a word and a reason. Never a sound, a score or an animation.
+- A word you tap opens its note under the sentence, so the sentence stays readable.
+
+## Charts
+
+One accent series and at most one grey one for comparison. Each chart has a readout for pointer and arrow keys, and the same numbers as a table. A bar is grey until there are eight answers behind it.
+
 ## Motion
 
 One set piece: the tilde is drawn when a page with a new route opens. Other motion only answers something you did. With reduced motion on, everything appears at once.

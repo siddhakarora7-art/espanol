@@ -1,6 +1,6 @@
 import { conjugate, conjugateReflexive, type Person, type Tense } from '../language/conjugate.ts';
 import { verbs } from '../../content/verbs.ts';
-import { exercisesOf } from './checks.ts';
+import { exercisesOf } from './exercises.ts';
 import { clean, clip, MAIN, SECOND, type Clip, type Voice } from './clip-id.ts';
 import type { DayLesson, Exercise } from './schema.ts';
 

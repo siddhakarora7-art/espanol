@@ -23,10 +23,16 @@ export const ButtonLink = ({ to, look = 'main', className = '', children }: { to
 );
 
 /** Plays one recorded line. `text` is read out as part of the button's name. */
-export function PlayButton({ src, text, size = 'size-11' }: { src: string; text: string; size?: string }) {
+export function PlayButton({ src, text, size = 'size-11', hidden = false, slow = false }: {
+  src: string; text: string; size?: string;
+  /** Keeps the words secret, for exercises where you must listen. */
+  hidden?: boolean;
+  slow?: boolean;
+}) {
   const playback = usePlayback();
-  const { speed } = usePreferences();
-  const mine = playback.src === src;
+  const chosen = usePreferences().speed;
+  const speed = slow ? 0.65 : chosen;
+  const mine = playback.src === src && (playback.speed < 0.7) === (speed < 0.7);
   const playing = mine && playback.status === 'playing';
   return (
     <span className="inline-flex flex-col">
@@ -34,8 +40,8 @@ export function PlayButton({ src, text, size = 'size-11' }: { src: string; text:
         type="button" onClick={() => (playing ? audio.stop() : void audio.play(src, speed))}
         className={`grid ${size} shrink-0 place-items-center rounded-control border transition-colors ${playing ? 'border-accent bg-accent text-ground' : 'border-soft text-ink hover:bg-raised'}`}
       >
-        <Icon name={playing ? 'stop' : 'play'} className="size-5" />
-        <span className="sr-only">{playing ? 'Stop' : 'Play'} <span lang="es">{text}</span></span>
+        {slow && !playing ? <span aria-hidden="true" className="text-small">Slow</span> : <Icon name={playing ? 'stop' : 'play'} className="size-5" />}
+        <span className="sr-only">{playing ? 'Stop' : 'Play'} {hidden ? 'the recording' : <span lang="es">{text}</span>}{slow && ' slowly'}</span>
       </button>
       {mine && playback.status === 'failed' && <span role="alert" className="max-w-20 pt-1 text-small text-bad">Won’t play. Try again.</span>}
     </span>
@@ -57,7 +63,7 @@ export function Choice<T extends string | number>({ legend, hint, name, options,
               type="radio" name={name} value={option.value} checked={option.value === value}
               onChange={() => onChange(option.value)} className="absolute inset-0 size-full cursor-pointer opacity-0"
             />
-            <span className="flex min-h-11 items-center px-4">{option.label}</span>
+            <span className="flex min-h-11 items-center px-3 sm:px-4">{option.label}</span>
           </label>
         ))}
       </div>

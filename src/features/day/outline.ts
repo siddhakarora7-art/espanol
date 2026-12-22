@@ -10,6 +10,9 @@ export const conceptName = (id: string) => syllabus.concepts[id]!.name;
 
 export interface Block { skill: Skill; name: string; about: string[] }
 
+/** Where the writing block sends you, and the quiz that follows it. */
+const QUIZ: Record<DayKind, string> = { lesson: 'Then a short quiz', checkpoint: 'Then the checkpoint assessment', 'phase-final': 'Then the phase final', final: 'Then the final assessment' };
+
 /** What each ten-minute block of the hour covers. */
 export function hourOf(plan: SyllabusDay): Block[] {
   const taught = plan.introduces.map(conceptName);
@@ -20,6 +23,6 @@ export function hourOf(plan: SyllabusDay): Block[] {
     { skill: 'listening', name: 'Listening', about: [plan.listening] },
     { skill: 'speaking', name: 'Speaking', about: [plan.speaking] },
     { skill: 'reading', name: 'Reading', about: [plan.reading] },
-    { skill: 'writing', name: 'Writing', about: [plan.writing] },
+    { skill: 'writing', name: 'Writing', about: [plan.writing, QUIZ[plan.kind]] },
   ];
 }

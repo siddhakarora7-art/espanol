@@ -1,6 +1,6 @@
 # ESPAÑOL: architecture and implementation plan
 
-Status: **approved**. Stages 1 to 3 of 8 are complete: see [the curriculum](CURRICULUM.md) and [the design notes](DESIGN.md). Days 1–20 are written and recorded, and the app has its main screens.
+Status: **approved**. Stages 1 to 4 of 8 are complete: see [the curriculum](CURRICULUM.md) and [the design notes](DESIGN.md). Days 1–20 are written and recorded, and can be taken in the app, with review, speaking practice and progress.
 Date: 23 December 2026
 
 ## 1. What this is
@@ -251,7 +251,7 @@ Default usage is broadly Latin American, with notes on *vosotros*, *coger*, *ord
 | Developing | Enough answers, but below the bar for mastered |
 | Mastered | At least 85% of the last 20 correct, including production, across at least two days a week or more apart |
 
-Mastery can lapse if later answers fall.
+Mastery can lapse if later answers fall. Only first tries count, never the second go at something you missed. Questions about pronunciation are reported as **Sounds**, because they test what you know, not how you speak.
 
 **Weak areas** are the concepts with the highest recent error rate. They feed the next day's warm-up, the review session and the "next recommended" suggestion.
 

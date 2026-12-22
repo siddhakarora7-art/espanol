@@ -8,9 +8,11 @@ export interface Preferences {
   speed: (typeof SPEEDS)[number];
   motion: (typeof MOTIONS)[number];
   welcomed: boolean;
+  /** The device voice for single words. Empty means the best one available. */
+  voice: string;
 }
 
-export const DEFAULTS: Preferences = { theme: 'dark', speed: 1, motion: 'system', welcomed: false };
+export const DEFAULTS: Preferences = { theme: 'dark', speed: 1, motion: 'system', welcomed: false, voice: '' };
 const KEY = 'espanol.preferences';
 
 /** Keeps every valid setting and replaces anything damaged or unknown with its default. */
@@ -26,6 +28,7 @@ export function readPreferences(stored: string | null): Preferences {
     speed: pick(SPEEDS, raw.speed, DEFAULTS.speed),
     motion: pick(MOTIONS, raw.motion, DEFAULTS.motion),
     welcomed: raw.welcomed === true,
+    voice: typeof raw.voice === 'string' ? raw.voice : DEFAULTS.voice,
   };
 }
 

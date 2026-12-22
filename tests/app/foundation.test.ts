@@ -5,7 +5,7 @@ import { slices, sliceTop, TILDE } from '../../src/design/tilde.ts';
 import { COURSE_DAYS, daysOfPhase, doneDays, nextDay, parseDay, type LessonProgress } from '../../src/engine/course.ts';
 import { DEFAULTS, readPreferences } from '../../src/services/preferences.ts';
 
-const day = (n: number, completedAt?: number): LessonProgress => ({ day: n, startedAt: 1, block: 0, step: 0, activeSeconds: 0, ...(completedAt ? { completedAt } : {}) });
+const day = (n: number, completedAt?: number): LessonProgress => ({ day: n, startedAt: 1, step: '', activeSeconds: 0, ...(completedAt ? { completedAt } : {}) });
 
 describe('course position', () => {
   it('starts at Day 1 and moves to the first unfinished day', () => {

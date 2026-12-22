@@ -1,9 +1,12 @@
 import { conjugate, conjugateReflexive, type Person, type Tense } from '../language/conjugate.ts';
 import { verbs } from '../../content/verbs.ts';
 import { coverage, tensesTaught } from './coverage.ts';
-import { DayLessonSchema, type DayLesson, type Exercise } from './schema.ts';
+import { exercisesOf } from './exercises.ts';
+import { DayLessonSchema, type Exercise } from './schema.ts';
 import type { DayKind, Skill, Syllabus } from './syllabus-types.ts';
 import { tokenize, usesWord } from './words.ts';
+
+export { exercisesOf } from './exercises.ts';
 
 export interface Problem {
   where: string;
@@ -123,19 +126,6 @@ function checkExercise(e: Exercise, day: number, syllabus: Syllabus, extra: stri
       break;
   }
   return found;
-}
-
-export function exercisesOf(lesson: DayLesson): { block: string; exercise: Exercise }[] {
-  const blocks = {
-    vocabulary: lesson.vocabulary.practice,
-    grammar: lesson.grammar.practice,
-    listening: lesson.listening.questions,
-    reading: lesson.reading.questions,
-    writing: lesson.writing.practice,
-    quiz: lesson.quiz,
-  };
-  return Object.entries(blocks).flatMap(([block, list]) =>
-    list.map((exercise) => ({ block, exercise })));
 }
 
 export function checkLesson(input: unknown, syllabus: Syllabus): Problem[] {

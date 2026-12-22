@@ -6,18 +6,26 @@ export interface LessonProgress {
   day: number;
   startedAt: number;
   completedAt?: number;
-  /** Where to resume: which of the six blocks, and which step inside it. */
-  block: number;
-  step: number;
+  /** The id of the step to resume at. */
+  step: string;
+  /** Set when a phase final was passed early, so the days before it no longer hold you back. */
+  skippedAt?: number;
+  /** When the assessment was last started, if you have taken it more than once. */
+  quizAt?: number;
+  /** Which of the speaking self-checks you ticked. */
+  ticked?: number[];
   activeSeconds: number;
 }
 
 export const doneDays = (progress: readonly LessonProgress[]): Set<number> =>
   new Set(progress.filter((p) => p.completedAt !== undefined).map((p) => p.day));
 
-/** The first day not finished yet, however long ago the last one was. Undefined once all are done. */
-export function nextDay(done: ReadonlySet<number>): number | undefined {
-  for (let day = 1; day <= COURSE_DAYS; day++) if (!done.has(day)) return day;
+export const skippedDays = (progress: readonly LessonProgress[]): Set<number> =>
+  new Set(progress.filter((p) => p.skippedAt !== undefined && p.completedAt === undefined).map((p) => p.day));
+
+/** The first day neither finished nor skipped, however long ago the last one was. Undefined once none is left. */
+export function nextDay(done: ReadonlySet<number>, skipped: ReadonlySet<number> = new Set()): number | undefined {
+  for (let day = 1; day <= COURSE_DAYS; day++) if (!done.has(day) && !skipped.has(day)) return day;
   return undefined;
 }
 

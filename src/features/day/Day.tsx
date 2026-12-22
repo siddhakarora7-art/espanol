@@ -1,11 +1,11 @@
 import { Suspense, use } from 'react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { useCourse } from '../../app/hooks.ts';
 import { NotFound } from '../../app/Problems.tsx';
 import { MAIN, SECOND } from '../../content/clip-id.ts';
 import { PHASES, phaseOf } from '../../content/phases.ts';
 import type { SyllabusDay } from '../../content/syllabus-types.ts';
-import { ButtonLink, PlayButton } from '../../design/controls.tsx';
+import { Button, ButtonLink, PlayButton } from '../../design/controls.tsx';
 import { Field } from '../../design/Field.tsx';
 import { Es, fit, PageHeading } from '../../design/Text.tsx';
 import { Tilde } from '../../design/Tilde.tsx';
@@ -13,16 +13,21 @@ import { COURSE_DAYS, daysOfPhase, parseDay } from '../../engine/course.ts';
 import { pronounce } from '../../language/pronounce.ts';
 import { clipUrl } from '../../services/audio.ts';
 import { isWritten, loadLesson } from '../../services/lessons.ts';
+import { restartDay } from '../../services/record.ts';
+import { Notes } from '../lesson/pages.tsx';
 import { KIND, planOf } from './outline.ts';
 import { Hour, Objectives } from './Plan.tsx';
 
 export function Day() {
   const day = parseDay(useParams().day);
-  const { done } = useCourse();
+  const { done, progress } = useCourse();
+  const navigate = useNavigate();
   if (day === undefined) return <NotFound />;
   const plan = planOf(day);
   const phase = PHASES[phaseOf(day) - 1]!;
   const written = isWritten(day);
+  const begun = progress.find((p) => p.day === day && p.step && p.step !== 'welcome');
+  const lesson = `/day/${day}/lesson`;
   return (
     <div data-phase={phase.phase}>
       <Field phase={phase.phase}>
@@ -35,17 +40,19 @@ export function Day() {
           <p className="mt-4 text-on-field-soft">
             Day {day} of {COURSE_DAYS}, in {phase.name}. {KIND[plan.kind]}{done.has(day) && ', done'}.
           </p>
+          {written && (
+            <div className="mt-7 flex flex-wrap gap-3">
+              <ButtonLink to={lesson} look="field">{!begun ? 'Start the lesson' : begun.step === 'finish' ? 'See what you showed' : 'Continue the lesson'}</ButtonLink>
+              {begun && <Button look="field" className="bg-transparent! text-on-field! outline outline-on-field-soft" onClick={() => void restartDay(day).finally(() => navigate(lesson))}>Start it again</Button>}
+            </div>
+          )}
         </div>
       </Field>
       <div className="column safe-x py-12">
-        <p className="max-w-prose border-l-4 border-accent pl-4">
-          {written
-            ? 'You can preview this day here, but you can’t take the lesson yet. The lesson player is the next part of the app to be built.'
-            : 'This lesson isn’t written yet. Here is what it will cover.'}
-        </p>
-        <div className="mt-12 grid gap-x-16 gap-y-12 lg:grid-cols-[5fr_6fr]">
+        {!written && <p className="mb-12 max-w-prose border-l-4 border-accent pl-4">This lesson isn’t written yet. Here is what it will cover.</p>}
+        <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[5fr_6fr]">
           <Objectives plan={plan} />
-          <Hour plan={plan} />
+          <Hour plan={plan} open={written} />
         </div>
         {plan.words.length > 0 && (
           <section aria-labelledby="words" className="mt-16">
@@ -59,6 +66,7 @@ export function Day() {
               )}
           </section>
         )}
+        {written && <div className="mt-16"><Notes day={day} /></div>}
         <nav aria-label="Days" className="mt-16 flex flex-wrap justify-between gap-4">
           {day > 1 ? <ButtonLink look="quiet" to={`/day/${day - 1}`}>Day {day - 1}</ButtonLink> : <span />}
           <Link to="/course" viewTransition className="inline-flex min-h-12 items-center px-2 underline underline-offset-4 max-sm:order-last max-sm:w-full max-sm:justify-center">All 120 days</Link>
