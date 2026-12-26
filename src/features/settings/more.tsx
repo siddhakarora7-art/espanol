@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { usePreferences, useVoices } from '../../app/hooks.ts';
 import { Button } from '../../design/controls.tsx';
+import { Icon } from '../../design/Icon.tsx';
 import { db, type Flag } from '../../services/db.ts';
 import { preferences } from '../../services/preferences.ts';
 import { speech } from '../../services/speech.ts';
@@ -16,10 +17,13 @@ export function VoiceChoice() {
     <div>
       <label className="block"><span className="block font-semibold">Voice for single words</span>
         <span className="block max-w-prose text-small text-soft">Lessons use their own recordings. This voice reads any other word you tap, and word-by-word playback.</span>
-        <select value={current} onChange={(e) => preferences.set({ voice: e.target.value })} className="mt-3 min-h-12 w-full max-w-md rounded-control border border-soft bg-ground px-3">
+        <span className="relative mt-3 block w-full max-w-md">
+        <select value={current} onChange={(e) => preferences.set({ voice: e.target.value })} className="min-h-12 w-full appearance-none rounded-control border border-soft bg-ground py-2 pr-11 pl-3">
           <option value="">Best available</option>
           {voices.map((v) => <option key={v.id} value={v.id}>{v.name}{v.region && `, ${v.region}`} ({v.offline ? 'works offline' : 'needs internet'})</option>)}
         </select>
+        <Icon name="open" className="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2" />
+        </span>
       </label>
       <Button look="quiet" className="mt-4" onClick={() => speech.say('Buenos días. ¿Cómo estás?')}>Hear this voice</Button>
     </div>

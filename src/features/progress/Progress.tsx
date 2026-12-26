@@ -10,6 +10,7 @@ import { COURSE_DAYS, daysOfPhase } from '../../engine/course.ts';
 import type { Status } from '../../engine/skills.ts';
 import type { Summary } from '../../engine/summary.ts';
 import { conceptName, KIND, planOf } from '../day/outline.ts';
+import { LastBackup } from '../settings/Backup.tsx';
 import { SKILL_NAMES } from '../lesson/Scores.tsx';
 import { advice } from './NextUp.tsx';
 
@@ -133,6 +134,11 @@ function Report({ summary: s, done }: { summary: Summary; done: ReadonlySet<numb
               </li>
             ))}</ul>
           : <p className="text-soft">Your first checkpoint is on Day 5.</p>}
+      </Section>
+
+      <Section id="backup" title="Backup" intro="All of this exists only in this browser, unless you save a copy.">
+        <LastBackup />
+        <div className="mt-5"><ButtonLink to="/settings/backup" look="quiet">Go to backups</ButtonLink></div>
       </Section>
     </>
   );

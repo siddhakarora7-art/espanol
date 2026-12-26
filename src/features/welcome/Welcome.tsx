@@ -1,31 +1,31 @@
 import { motion } from 'motion/react-sync';
 import type { ReactNode } from 'react';
-import { Navigate, useNavigate, useParams } from 'react-router';
-import { useStillness } from '../../app/hooks.ts';
+import { Link, Navigate, useNavigate, useParams } from 'react-router';
+import { useInstall, useStillness } from '../../app/hooks.ts';
 import { PHASES } from '../../content/phases.ts';
 import { Button, ButtonLink } from '../../design/controls.tsx';
 import { Field } from '../../design/Field.tsx';
 import { PageHeading } from '../../design/Text.tsx';
 import { stroke, TILDE } from '../../design/tilde.ts';
+import { isApple } from '../../services/install.ts';
 import { preferences } from '../../services/preferences.ts';
 import { ProtectProgress, SoundCheck, ThemeChoice } from '../settings/controls.tsx';
-
-const LAST = 4;
+import { InstallApp } from '../settings/device.tsx';
 
 export function Welcome() {
   const { step: text = '1' } = useParams();
   const step = Number(text);
-  if (!/^[1-4]$/.test(text)) return <Navigate to="/welcome" replace />;
+  // Where the installed app starts empty, installing comes before anything worth keeping.
+  const pages = isApple(useInstall()) ? [Expect, Install, Prepare, Keep] : [Expect, Prepare, Keep];
+  const last = pages.length + 1;
+  if (!/^\d$/.test(text) || step < 1 || step > last) return <Navigate to="/welcome" replace />;
   if (step === 1) return <Cover />;
+  const Shown = pages[step - 2]!;
   return (
     <main data-phase="1" className="column safe-x flex min-h-dvh flex-col pt-[max(2rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
       <Route />
-      <div className="flex-1 pt-8 pb-10">
-        {step === 2 && <Expect />}
-        {step === 3 && <Prepare />}
-        {step === 4 && <Keep />}
-      </div>
-      <Steps step={step} />
+      <div className="flex-1 pt-8 pb-10"><Shown key={step} /></div>
+      <Steps step={step} last={last} />
     </main>
   );
 }
@@ -57,7 +57,10 @@ function Cover() {
             </span>
           </PageHeading>
           <p className="mt-8 max-w-[34ch] text-title">120 days of Spanish, about an hour at a time. Miss a week or a month, and it’ll be right where you left it.</p>
-          <div className="mt-10"><ButtonLink to="/welcome/2" look="field">Get started</ButtonLink></div>
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-3">
+            <ButtonLink to="/welcome/2" look="field">Get started</ButtonLink>
+            <Link to="/settings/backup" viewTransition className="inline-flex min-h-11 items-center underline underline-offset-4">Restore a backup</Link>
+          </div>
         </div>
       </Field>
     </main>
@@ -99,6 +102,12 @@ const Expect = () => (
   </Page>
 );
 
+const Install = () => (
+  <Page title="Install it before you start">
+    <InstallApp />
+  </Page>
+);
+
 const Prepare = () => (
   <Page title="Check your sound">
     <p className="text-lead">Every lesson has recordings. Press play and make sure you can hear this one.</p>
@@ -111,20 +120,22 @@ const Keep = () => (
   <Page title="Where your progress lives">
     <p className="text-lead">It’s saved in this browser, on this device. There’s no account, and it won’t appear on your other devices.</p>
     <ProtectProgress />
+    <p>Save a backup in Settings now and then. It’s one file, and it can bring everything back here or on another device.</p>
+    <p className="text-soft">Lessons work offline. Their recordings download by themselves while the app is open, about 30 MB for each phase. You can turn that off in Settings.</p>
   </Page>
 );
 
-function Steps({ step }: { step: number }) {
+function Steps({ step, last }: { step: number; last: number }) {
   const navigate = useNavigate();
   const finish = () => {
-    preferences.set({ welcomed: true });
+    preferences.set({ welcomed: true, safetySeen: true });
     void navigate('/', { replace: true, viewTransition: true });
   };
   return (
     <nav aria-label="Introduction" className="flex flex-wrap items-center gap-4 border-t border-line pt-5">
       <ButtonLink look="quiet" to={step === 2 ? '/welcome' : `/welcome/${step - 1}`}>Back</ButtonLink>
-      <p className="text-soft max-sm:order-last max-sm:w-full">Step {step - 1} of {LAST - 1}</p>
-      {step < LAST
+      <p className="text-soft max-sm:order-last max-sm:w-full">Step {step - 1} of {last - 1}</p>
+      {step < last
         ? <ButtonLink className="ml-auto" to={`/welcome/${step + 1}`}>Next</ButtonLink>
         : <Button className="ml-auto" onClick={finish}>Go to Today</Button>}
     </nav>

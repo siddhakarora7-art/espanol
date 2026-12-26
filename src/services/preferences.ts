@@ -10,9 +10,15 @@ export interface Preferences {
   welcomed: boolean;
   /** The device voice for single words. Empty means the best one available. */
   voice: string;
+  /** Download the recordings you'll need next without being asked. */
+  autoDownload: boolean;
+  /** When you last saved a backup file. 0 means never. */
+  backedUpAt: number;
+  /** You have seen how to keep your progress safe in this browser. */
+  safetySeen: boolean;
 }
 
-export const DEFAULTS: Preferences = { theme: 'dark', speed: 1, motion: 'system', welcomed: false, voice: '' };
+export const DEFAULTS: Preferences = { theme: 'dark', speed: 1, motion: 'system', welcomed: false, voice: '', autoDownload: true, backedUpAt: 0, safetySeen: false };
 const KEY = 'espanol.preferences';
 
 /** Keeps every valid setting and replaces anything damaged or unknown with its default. */
@@ -29,6 +35,9 @@ export function readPreferences(stored: string | null): Preferences {
     motion: pick(MOTIONS, raw.motion, DEFAULTS.motion),
     welcomed: raw.welcomed === true,
     voice: typeof raw.voice === 'string' ? raw.voice : DEFAULTS.voice,
+    autoDownload: raw.autoDownload !== false,
+    backedUpAt: typeof raw.backedUpAt === 'number' && raw.backedUpAt > 0 ? raw.backedUpAt : DEFAULTS.backedUpAt,
+    safetySeen: raw.safetySeen === true,
   };
 }
 

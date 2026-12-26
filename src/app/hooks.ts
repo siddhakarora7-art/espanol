@@ -1,10 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import { useReducedMotion } from 'motion/react-sync';
 import { useEffect, useSyncExternalStore } from 'react';
-import { doneDays, nextDay, skippedDays, type LessonProgress } from '../engine/course.ts';
+import { COURSE_DAYS, doneDays, nextDay, skippedDays, type LessonProgress } from '../engine/course.ts';
 import { summarise, type Summary } from '../engine/summary.ts';
 import { audio } from '../services/audio.ts';
 import { db } from '../services/db.ts';
+import { install } from '../services/install.ts';
+import { countRecordings, download, offline, phasesAhead } from '../services/offline.ts';
 import { preferences } from '../services/preferences.ts';
 import { addTime } from '../services/record.ts';
 import { speech } from '../services/speech.ts';
@@ -12,6 +14,31 @@ import { speech } from '../services/speech.ts';
 export const usePreferences = () => useSyncExternalStore(preferences.subscribe, preferences.get);
 export const useVoices = () => useSyncExternalStore(speech.subscribe, speech.voices);
 export const usePlayback = () => useSyncExternalStore(audio.subscribe, audio.get);
+export const useOffline = () => useSyncExternalStore(offline.subscribe, offline.get);
+export const useInstall = () => useSyncExternalStore(install.subscribe, install.get);
+
+/** Downloads the recordings you'll need next, a few seconds after the app opens and whenever the connection returns. */
+export function useAutoDownload() {
+  const { welcomed, autoDownload } = usePreferences();
+  const { status, next } = useCourse();
+  const { app } = useOffline();
+  const day = next ?? COURSE_DAYS;
+  const wanted = welcomed && autoDownload && status === 'ready' && app === 'ready';
+  useEffect(() => {
+    if (!wanted) return;
+    const go = async () => {
+      const connection = (navigator as { connection?: { saveData?: boolean; type?: string } }).connection;
+      if (connection?.saveData || connection?.type === 'cellular') return;
+      await countRecordings();
+      const missing = offline.get().phases?.filter((p) => phasesAhead(day).includes(p.phase) && p.have < p.of).map((p) => p.phase);
+      if (missing?.length) await download(missing);
+    };
+    // Anything you open or play first should not have to wait for this.
+    const timer = setTimeout(go, 5000);
+    addEventListener('online', go);
+    return () => { clearTimeout(timer); removeEventListener('online', go); };
+  }, [wanted, day]);
+}
 
 /** True when the device or the app's own setting asks for no movement. */
 export function useStillness() {

@@ -4,12 +4,18 @@ import { enter, expect, overflow, test, visit } from './helpers.ts';
 
 const h1 = { level: 1 } as const;
 
-test('a first visit goes through the introduction once', async ({ page }) => {
+test('a first visit goes through the introduction once', async ({ page }, { project }) => {
   await page.goto('./');
   await expect(page.getByRole('heading', { name: 'ESPAÑOL' })).toBeVisible();
   await page.getByRole('link', { name: 'Get started' }).click();
   await expect(page.getByRole('heading', { name: 'What 120 hours can do' })).toBeFocused();
   await page.getByRole('link', { name: 'Next' }).click();
+  if (project.name !== 'mac-chrome') {
+    // In Safari the installed app starts empty, so installing comes first.
+    await expect(page.getByRole('heading', { name: 'Install it before you start' })).toBeFocused();
+    await expect(page.getByRole('listitem')).toHaveCount(2);
+    await page.getByRole('link', { name: 'Next' }).click();
+  }
   await page.getByRole('radio', { name: 'Light' }).check();
   await page.getByRole('radio', { name: 'Slow' }).check();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -27,8 +33,8 @@ test('a first visit goes through the introduction once', async ({ page }) => {
   await expect(page.getByRole('radio', { name: 'Slow' })).toBeChecked();
 });
 
-test('asking for protection reports what the browser answered', async ({ page }) => {
-  await page.goto('./#/welcome/4');
+test('asking for protection reports what the browser answered', async ({ page }, { project }) => {
+  await page.goto(project.name === 'mac-chrome' ? './#/welcome/4' : './#/welcome/5');
   const status = page.getByRole('status');
   await expect(status).not.toBeEmpty();
   const ask = page.getByRole('button', { name: 'Protect my progress' });
@@ -124,9 +130,24 @@ test('recordings play, stop and finish', async ({ page, browserName }) => {
 
 test('a recording that can’t load says so', async ({ page, problems }) => {
   await page.route('**/*.m4a', (route) => route.abort());
+  await page.addInitScript(() => Object.defineProperty(window, 'speechSynthesis', { value: undefined }));
   await enter(page, { route: '/day/1' });
   await page.getByRole('button', { name: 'Play hola', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveText('Won’t play. Try again.');
+  problems.length = 0; // The blocked download is reported as an error, as it should be.
+});
+
+test('without a recording, the device’s own voice reads the line', async ({ page, problems }) => {
+  await page.route('**/*.m4a', (route) => route.abort());
+  await page.addInitScript(() => {
+    const said: string[] = [];
+    Object.assign(window, { said, SpeechSynthesisUtterance: class { text: string; constructor(text: string) { this.text = text; } } });
+    Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ lang: 'es-MX', name: 'Test', voiceURI: 'test', localService: true }], cancel() {}, speak: (line: { text: string }) => said.push(line.text) } });
+  });
+  await enter(page, { route: '/day/1' });
+  await page.getByRole('button', { name: 'Play hola', exact: true }).click();
+  await expect(page.getByText('Read by your device')).toBeVisible();
+  expect(await page.evaluate(() => (window as unknown as { said: string[] }).said)).toEqual(['hola']);
   problems.length = 0; // The blocked download is reported as an error, as it should be.
 });
 

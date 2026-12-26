@@ -1,6 +1,6 @@
 # ESPAÑOL: architecture and implementation plan
 
-Status: **approved**. Stages 1 to 4 of 8 are complete: see [the curriculum](CURRICULUM.md) and [the design notes](DESIGN.md). Days 1–20 are written and recorded, and can be taken in the app, with review, speaking practice and progress.
+Status: **approved**. Stages 1 to 5 of 8 are complete: see [the curriculum](CURRICULUM.md) and [the design notes](DESIGN.md). Days 1–20 are written and recorded, and can be taken in the app, online or offline, with review, speaking practice, progress and backups.
 Date: 23 December 2026
 
 ## 1. What this is
@@ -168,7 +168,7 @@ interface Exercise {
 | `bookmarks`, `notes`, `contentFlags` | Saved items, personal notes, "this looks wrong" reports |
 | `collection`, `achievements`, `xpEvents` | Cards and badges, each linked to the attempt that earned it |
 | `studySessions` | Active study time; pauses when you are idle or the tab is hidden |
-| `snapshots` | Automatic restore points, taken before every import or update migration |
+| `restorePoints` | The last three automatic copies, taken before every restore and database upgrade |
 
 Every answer is saved as you give it, so a refresh mid-lesson resumes on the same step.
 
@@ -326,7 +326,7 @@ Phase 1 came to 31 MB for 63 minutes of speech. Later phases have longer texts, 
 
 ## 11. Offline, persistence and backup
 
-1. The first visit caches the app and **all lesson text**.
+1. The first visit caches the app and **all written lesson text**.
 2. Audio downloads by phase: the current and next phase automatically, or everything with one button. A status screen shows exactly what is available offline.
 3. Updates wait for you to accept them and never interrupt a lesson.
 4. Restore points are saved before imports and data upgrades.

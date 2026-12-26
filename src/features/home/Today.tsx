@@ -1,12 +1,14 @@
 import { Navigate } from 'react-router';
-import { useCourse, usePreferences, useSummary } from '../../app/hooks.ts';
+import { useCourse, useInstall, usePreferences, useSummary } from '../../app/hooks.ts';
 import { PHASES, phaseOf } from '../../content/phases.ts';
-import { ButtonLink } from '../../design/controls.tsx';
+import { Button, ButtonLink } from '../../design/controls.tsx';
 import { Field } from '../../design/Field.tsx';
 import { fit, PageHeading } from '../../design/Text.tsx';
 import { Tilde } from '../../design/Tilde.tsx';
 import { COURSE_DAYS, daysOfPhase } from '../../engine/course.ts';
+import { isApple } from '../../services/install.ts';
 import { isWritten } from '../../services/lessons.ts';
+import { preferences } from '../../services/preferences.ts';
 import { NextUp } from '../progress/NextUp.tsx';
 import { KIND, planOf } from '../day/outline.ts';
 import { Hour, Objectives } from '../day/Plan.tsx';
@@ -40,12 +42,30 @@ export function Today() {
           </div>
         </div>
       </Field>
+      {progress.length > 0 && <KeepSafe />}
       {summary && <NextUp recommended={summary.recommended} next={next} />}
       <div className="column safe-x grid gap-x-16 gap-y-12 py-12 lg:grid-cols-[5fr_6fr]">
         <Objectives plan={plan} />
         <Hour plan={plan} open={isWritten(next)} />
       </div>
     </>
+  );
+}
+
+/** For anyone who began in Safari before installing. Shown until it is answered, then never again. */
+function KeepSafe() {
+  const way = useInstall();
+  if (usePreferences().safetySeen || !isApple(way)) return null;
+  return (
+    <section aria-label="Keep your progress safe" className="border-b border-line bg-raised">
+      <div className="column safe-x flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-5">
+        <p className="max-w-prose">Safari can delete your progress if you use it for a week without opening ESPAÑOL. The installed app isn’t affected, and moving takes about two minutes.</p>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink to="/settings/app" look="quiet">Show me how</ButtonLink>
+          <Button look="quiet" onClick={() => preferences.set({ safetySeen: true })}>Not now</Button>
+        </div>
+      </div>
+    </section>
   );
 }
 

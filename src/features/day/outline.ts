@@ -6,7 +6,7 @@ export const KIND: Record<DayKind, string> = {
 };
 
 export const planOf = (day: number): SyllabusDay => syllabus.days[day - 1]!;
-export const conceptName = (id: string) => syllabus.concepts[id]!.name;
+export const conceptName = (id: string) => syllabus.concepts[id]?.name ?? id;
 
 export interface Block { skill: Skill; name: string; about: string[] }
 

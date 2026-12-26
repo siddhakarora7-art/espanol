@@ -29,11 +29,12 @@ export const speech = {
     listeners.add(listener);
     return () => void listeners.delete(listener);
   },
-  /** The voice you chose, or else a Latin American one that works offline. */
+  /** The voice you chose, or else a Latin American one that works offline. Without a connection, only voices that work offline. */
   current(): SpeechSynthesisVoice | undefined {
     const { voice } = preferences.get();
-    return voices.find((v) => v.voiceURI === voice)
-      ?? [...voices].sort((a, b) => Number(b.localService) - Number(a.localService) || Number(/ES$/i.test(a.lang)) - Number(/ES$/i.test(b.lang)))[0];
+    const usable = navigator.onLine ? voices : voices.filter((v) => v.localService);
+    return usable.find((v) => v.voiceURI === voice)
+      ?? [...usable].sort((a, b) => Number(b.localService) - Number(a.localService) || Number(/ES$/i.test(a.lang)) - Number(/ES$/i.test(b.lang)))[0];
   },
   say(text: string): boolean {
     const voice = speech.current();

@@ -12,7 +12,7 @@ import { WordList } from '../features/practice/WordList.tsx';
 import { ProgressPage } from '../features/progress/Progress.tsx';
 import { Settings } from '../features/settings/Settings.tsx';
 import { Welcome } from '../features/welcome/Welcome.tsx';
-import { useAppearance, usePreferences } from './hooks.ts';
+import { useAppearance, useAutoDownload, usePreferences } from './hooks.ts';
 import { Layout } from './Layout.tsx';
 import { Broken, NotFound } from './Problems.tsx';
 
@@ -36,7 +36,7 @@ const router = createHashRouter([
           { path: '/practice/speaking', element: <Studio /> },
           { path: '/practice/words', element: <WordList /> },
           { path: '/progress', element: <ProgressPage /> },
-          { path: '/settings', element: <Settings /> },
+          { path: '/settings/:section?', element: <Settings /> },
           { path: '*', element: <NotFound /> },
         ],
       },
@@ -46,6 +46,7 @@ const router = createHashRouter([
 
 export function App() {
   useAppearance();
+  useAutoDownload();
   const { motion } = usePreferences();
   return (
     <MotionConfig reducedMotion={motion === 'reduce' ? 'always' : 'user'}>

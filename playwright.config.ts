@@ -7,7 +7,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: '60%',
   reporter: [['line']],
-  use: { baseURL: site ?? 'http://localhost:4173/' },
+  // The service worker has its own tests, in offline.spec.ts. Elsewhere it would only hide which file came from where.
+  use: { baseURL: site ?? 'http://localhost:4173/', serviceWorkers: 'block' },
   ...(site ? {} : { webServer: { command: 'npm run preview -- --port 4173 --strictPort', url: 'http://localhost:4173/', reuseExistingServer: false } }),
   projects: [
     { name: 'iphone', use: devices['iPhone 15'] },

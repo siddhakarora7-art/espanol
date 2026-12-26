@@ -1,14 +1,22 @@
 # ESPAÑOL
 
-A 120-day Spanish course that runs in the browser and keeps your progress on your own device. It is being built to work offline too. No accounts, API keys or running costs.
+A 120-day Spanish course that runs in the browser and keeps your progress on your own device. It works offline once it has been opened. No accounts, API keys or running costs.
 
-**Status: Stage 4 of 8.** The syllabus is complete, and Days 1–20 are written, checked and recorded. You can take all 20 in the app: lessons, checkpoints and the phase final, with spaced review, speaking practice and a progress page. Offline use and backups are Stage 5, so until then your progress exists only in the browser you study in.
+**Status: Stage 5 of 8.** The syllabus is complete, and Days 1–20 are written, checked and recorded. You can take all 20 in the app: lessons, checkpoints and the phase final, with spaced review, speaking practice, a progress page, backups and offline use. The map, conversations, scenes and collectible progress come in Stage 6, and the other 100 lessons in Stage 7.
 
 **Open it: <https://siddhakarora7-art.github.io/espanol/>**
 
 - [Architecture and build plan](docs/ARCHITECTURE.md)
 - [The full 120-day curriculum](docs/CURRICULUM.md)
 - [Design notes](docs/DESIGN.md)
+
+## Your progress
+
+It is saved in the browser you study in, and nowhere else. It does not sync between devices.
+
+- **iPhone, iPad and Safari on a Mac:** install the app first (Share > Add to Home Screen, or File > Add to Dock) and study there. Safari can delete a website's data after seven days of use without a visit, and installed apps are exempt. The installed app keeps its own progress, so if you began in Safari, save a backup there and restore it in the app.
+- **Backups:** Settings > Backup saves everything to one file, and restores it here or on another device. A restore can be combined with what is there or replace it, and can be undone.
+- **Offline:** the app and every written lesson are stored on the first visit. Recordings download one phase at a time, about 30 MB each. Settings > Offline shows what is stored.
 
 ## Working on it
 
@@ -24,6 +32,7 @@ npm run preview:lessons  # writes lesson-preview.html, to read and hear every le
 npm run build     # type check and production build
 npm run test:e2e  # browser tests of the built site. Build first; needs: npx playwright install chromium webkit
 npm run curriculum  # regenerates docs/CURRICULUM.md from the syllabus
+npm run icons     # redraws the app icons
 ```
 
 ## Where things are
@@ -37,10 +46,11 @@ npm run curriculum  # regenerates docs/CURRICULUM.md from the syllabus
 | `src/content` | Lesson format and the checks every lesson must pass |
 | `src/design` | Colours, type, the tilde and shared controls |
 | `src/engine` | Answer checking, lesson steps, spaced repetition, skill status and the progress summary. No browser code |
-| `src/services` | Saved progress, review selection, recording, playback and settings. Every change to saved learning goes through `record.ts` |
+| `src/services` | Saved progress, review selection, recording, playback, backups, offline storage and settings. Every change to saved learning goes through `record.ts`, except a restore, which is in `backup.ts` |
+| `src/sw.ts` | The service worker: stores the app, and answers for recordings |
 | `src/exercises` | The exercise types and their feedback |
 | `src/app`, `src/features` | Navigation and the screens. `features/lesson` is the lesson player |
-| `tests/e2e` | Browser tests. `driver.ts` takes whole lessons the way a person would |
+| `tests/e2e` | Browser tests. `driver.ts` takes whole lessons the way a person would. `site.ts` is a server that can be switched off or updated mid-test |
 | `public/audio` | Recorded clips, one folder per phase. Each file is named after its text and voice |
 | `scripts/tts` | Audio rendering with Piper. Build-time only |
 
@@ -55,6 +65,14 @@ SITE=https://siddhakarora7-art.github.io/espanol/ npx playwright test
 ```
 
 Progress is saved in each visitor's own browser. Updating the site doesn't touch it, and nothing is sent to GitHub.
+
+People who already have the app keep the version they have until they press **Update now**, which appears on the main pages but never in a lesson. It also moves over by itself once every ESPAÑOL window has been closed.
+
+When you change what is saved:
+
+1. Add a new `db.version()` in `src/services/db.ts`, starting its upgrade with `addRestorePoint`. Never edit a version that has been published.
+2. Change the matching row in `src/services/backup-file.ts`, so that old backups still open. Raise `FORMAT` only if an older app would misread the new file.
+3. Run `npm test`. It checks that everything the app saves survives a backup.
 
 ## Recording audio
 

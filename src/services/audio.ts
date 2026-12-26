@@ -1,10 +1,12 @@
 import { clipId, type Voice } from '../content/clip-id.ts';
 import { phaseOf } from '../content/phases.ts';
+import { speech } from './speech.ts';
 
 export interface Playback {
   src: string | null;
   speed: number;
-  status: 'idle' | 'playing' | 'failed';
+  /** `device` means the recording couldn't be loaded, so a voice on this device read the line. */
+  status: 'idle' | 'playing' | 'failed' | 'device';
 }
 
 /** Where a recorded line lives. The path is relative, so it works under any address. */
@@ -42,8 +44,8 @@ export const audio = {
     listeners.add(listener);
     return () => void listeners.delete(listener);
   },
-  /** Plays one clip and stops whatever was playing. Slowing down keeps the pitch. `onEnd` runs only if it finishes. */
-  async play(src: string, speed: number, { onEnd, quiet = false }: { onEnd?: () => void; quiet?: boolean } = {}) {
+  /** Plays one clip and stops whatever was playing. Slowing down keeps the pitch. `onEnd` runs only if it finishes. `say` is read aloud if the clip can't be loaded. */
+  async play(src: string, speed: number, { onEnd, quiet = false, say }: { onEnd?: () => void; quiet?: boolean; say?: string } = {}) {
     const mine = ++request;
     const el = player();
     finished = onEnd;
@@ -56,7 +58,9 @@ export const audio = {
       await el.play();
     } catch {
       // Browsers may refuse a clip that starts by itself. That is not worth an error message.
-      if (mine === request) update(quiet ? SILENT : { src, speed, status: 'failed' });
+      if (mine !== request) return;
+      const read = !quiet && say !== undefined && speech.say(say);
+      update(quiet ? SILENT : { src, speed, status: read ? 'device' : 'failed' });
     }
   },
   stop() {

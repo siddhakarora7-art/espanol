@@ -37,13 +37,14 @@ export function PlayButton({ src, text, size = 'size-11', hidden = false, slow =
   return (
     <span className="inline-flex flex-col">
       <button
-        type="button" onClick={() => (playing ? audio.stop() : void audio.play(src, speed))}
+        type="button" onClick={() => (playing ? audio.stop() : void audio.play(src, speed, { say: text }))}
         className={`grid ${size} shrink-0 place-items-center rounded-control border transition-colors ${playing ? 'border-accent bg-accent text-ground' : 'border-soft text-ink hover:bg-raised'}`}
       >
         {slow && !playing ? <span aria-hidden="true" className="text-small">Slow</span> : <Icon name={playing ? 'stop' : 'play'} className="size-5" />}
         <span className="sr-only">{playing ? 'Stop' : 'Play'} {hidden ? 'the recording' : <span lang="es">{text}</span>}{slow && ' slowly'}</span>
       </button>
-      {mine && playback.status === 'failed' && <span role="alert" className="max-w-20 pt-1 text-small text-bad">Won’t play. Try again.</span>}
+      {mine && playback.status === 'failed' && <span role="alert" className="max-w-20 pt-1 text-small text-bad">{navigator.onLine ? 'Won’t play. Try again.' : 'Not downloaded. Connect to hear it.'}</span>}
+      {mine && playback.status === 'device' && <span role="status" className="max-w-20 pt-1 text-small text-soft">Read by your device</span>}
     </span>
   );
 }

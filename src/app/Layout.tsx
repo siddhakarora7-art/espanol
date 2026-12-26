@@ -2,7 +2,9 @@ import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router';
 import { phaseOf } from '../content/phases.ts';
 import { Icon, type IconName } from '../design/Icon.tsx';
 import { COURSE_DAYS } from '../engine/course.ts';
-import { useCourse, useStudyTime } from './hooks.ts';
+import { Button } from '../design/controls.tsx';
+import { acceptUpdate } from '../services/offline.ts';
+import { useCourse, useOffline, useStudyTime } from './hooks.ts';
 
 const PLACES: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Today', icon: 'today' },
@@ -15,6 +17,7 @@ const PLACES: { to: string; label: string; icon: IconName }[] = [
 /** The frame around every page: a bar along the bottom on phones, a rail down the side from 768px. */
 export function Layout() {
   const { status, next } = useCourse();
+  const { update } = useOffline();
   const { pathname } = useLocation();
   const inDay = pathname.startsWith('/day/');
   // Practice counts as study time. Lessons count their own. Looking at settings or statistics does not count.
@@ -47,6 +50,17 @@ export function Layout() {
           This browser window can’t save your progress. Private browsing often blocks it, so open ESPAÑOL in a normal window before you start.
         </p>
       )}
+      {/* Shown here and not in lessons, so an update never interrupts one. */}
+      <div role="status">
+        {update && (
+          <div className="border-b border-line bg-raised pt-[env(safe-area-inset-top)]">
+            <div className="column safe-x flex flex-wrap items-center justify-between gap-x-10 gap-y-3 py-4">
+              <p>A new version of ESPAÑOL is ready. Your progress stays as it is.</p>
+              <Button look="quiet" onClick={acceptUpdate}>Update now</Button>
+            </div>
+          </div>
+        )}
+      </div>
       <main id="content" tabIndex={-1} className="outline-none"><Outlet /></main>
       <ScrollRestoration />
     </div>

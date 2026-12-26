@@ -3,6 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { PHASES, phaseOf } from '../../src/content/phases.ts';
 import { slices, sliceTop, TILDE } from '../../src/design/tilde.ts';
 import { COURSE_DAYS, daysOfPhase, doneDays, nextDay, parseDay, type LessonProgress } from '../../src/engine/course.ts';
+import { clipUrl } from '../../src/services/audio.ts';
+import { isClip } from '../../src/services/clips-cache.ts';
+import { wayFor } from '../../src/services/install.ts';
+import { phasesAhead } from '../../src/services/offline.ts';
 import { DEFAULTS, readPreferences } from '../../src/services/preferences.ts';
 
 const day = (n: number, completedAt?: number): LessonProgress => ({ day: n, startedAt: 1, step: '', activeSeconds: 0, ...(completedAt ? { completedAt } : {}) });
@@ -83,4 +87,37 @@ describe('colour contrast', () => {
       });
     }
   }
+});
+
+describe('installing', () => {
+  const UA = {
+    iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Mobile/15E148 Safari/604.1',
+    mac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15',
+    oldMac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.6 Safari/605.1.15',
+    chrome: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Safari/537.36',
+    firefox: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:145.0) Gecko/20100101 Firefox/145.0',
+  };
+  it.each([
+    ['an iPhone', UA.iphone, 5, {}, 'iphone'],
+    ['an iPad, which calls itself a Mac', UA.mac, 5, {}, 'ipad'],
+    ['Safari on a Mac', UA.mac, 0, {}, 'mac-safari'],
+    ['Safari from before the Dock could hold websites', UA.oldMac, 0, {}, 'none'],
+    ['Chrome, before and after it offers', UA.chrome, 0, {}, 'none'],
+    ['Chrome, once it offers', UA.chrome, 0, { canPrompt: true }, 'button'],
+    ['Firefox', UA.firefox, 0, {}, 'none'],
+    ['the installed app', UA.iphone, 5, { standalone: true }, 'installed'],
+  ] as const)('knows the way on %s', (_, userAgent, touchPoints, more, way) => {
+    expect(wayFor({ userAgent, touchPoints, standalone: false, canPrompt: false, ...more })).toBe(way);
+  });
+});
+
+it('downloads the phase you are in and the next, up to the last', () => {
+  expect([1, 20, 21, 100, 101, 120].map(phasesAhead)).toEqual([[1, 2], [1, 2], [2, 3], [5, 6], [6], [6]]);
+});
+
+it('every recording address is recognised, and the app’s own downloads are let through', () => {
+  const src = clipUrl(1, 'mx-b', 'Buenos días, Diego.');
+  expect(isClip(new URL(src, 'https://example.org/espanol/').href)).toBe(true);
+  expect(isClip(`https://example.org/espanol/${src}?keep`)).toBe(false);
+  expect(isClip('https://example.org/espanol/assets/index.js')).toBe(false);
 });
