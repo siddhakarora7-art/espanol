@@ -121,7 +121,7 @@ const Keep = () => (
     <p className="text-lead">It’s saved in this browser, on this device. There’s no account, and it won’t appear on your other devices.</p>
     <ProtectProgress />
     <p>Save a backup in Settings now and then. It’s one file, and it can bring everything back here or on another device.</p>
-    <p className="text-soft">Lessons work offline. Their recordings download by themselves while the app is open, about 30 MB for each phase. You can turn that off in Settings.</p>
+    <p className="text-soft">Lessons work offline. Their recordings download by themselves while the app is open, about 50 MB to begin with and 30 MB for each later phase. You can turn that off in Settings.</p>
   </Page>
 );
 

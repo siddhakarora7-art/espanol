@@ -30,8 +30,8 @@ export function useAutoDownload() {
       const connection = (navigator as { connection?: { saveData?: boolean; type?: string } }).connection;
       if (connection?.saveData || connection?.type === 'cellular') return;
       await countRecordings();
-      const missing = offline.get().phases?.filter((p) => phasesAhead(day).includes(p.phase) && p.have < p.of).map((p) => p.phase);
-      if (missing?.length) await download(missing);
+      const missing = phasesAhead(day).filter((phase) => offline.get().phases?.some((p) => p.phase === phase && p.have < p.of));
+      if (missing.length) await download(missing);
     };
     // Anything you open or play first should not have to wait for this.
     const timer = setTimeout(go, 5000);
@@ -59,7 +59,8 @@ export function useCourse() {
   });
   const { status, progress } = saved ?? { status: 'loading' as const, progress: NOTHING };
   const done = doneDays(progress);
-  return { status, progress, done, next: nextDay(done, skippedDays(progress)) };
+  const skipped = skippedDays(progress);
+  return { status, progress, done, next: nextDay(done, skipped), reached: (day: number) => done.has(day) || skipped.has(day) };
 }
 
 /** Every figure on the dashboard, worked out from what is saved. Undefined while loading, or if nothing can be read. */

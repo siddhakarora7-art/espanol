@@ -9,6 +9,7 @@ import { COURSE_DAYS, daysOfPhase } from '../../engine/course.ts';
 import { isApple } from '../../services/install.ts';
 import { isWritten } from '../../services/lessons.ts';
 import { preferences } from '../../services/preferences.ts';
+import { Ideas } from './Ideas.tsx';
 import { NextUp } from '../progress/NextUp.tsx';
 import { KIND, planOf } from '../day/outline.ts';
 import { Hour, Objectives } from '../day/Plan.tsx';
@@ -44,6 +45,7 @@ export function Today() {
       </Field>
       {progress.length > 0 && <KeepSafe />}
       {summary && <NextUp recommended={summary.recommended} next={next} />}
+      {progress.length > 0 && summary && <Ideas summary={summary} />}
       <div className="column safe-x grid gap-x-16 gap-y-12 py-12 lg:grid-cols-[5fr_6fr]">
         <Objectives plan={plan} />
         <Hour plan={plan} open={isWritten(next)} />

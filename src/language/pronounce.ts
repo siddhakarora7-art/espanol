@@ -5,7 +5,7 @@ export type Accent = 'latam' | 'spain';
 export interface Pronunciation {
   /** Syllables of each word, as spelled. */
   syllables: string[][];
-  /** Stressed syllables of each word, main stress first. Only -mente adverbs have two. */
+  /** Stressed syllables of each word, main stress first. Only -mente adverbs have two, and small words inside a phrase have none. */
   stress: number[][];
   /** Broad phonemic transcription, without slashes. */
   ipa: string;
@@ -178,24 +178,27 @@ function stresses(word: string, syllables: string[]): number[] {
   return [stressIndex(syllables)];
 }
 
-function pronounceWord(word: string, accent: Accent) {
+/** Small words that lean on the word after them, so they carry no stress inside a phrase: la mesa is /la ˈme.sa/. */
+const LEANING = new Set('el la los las lo le les me te se nos os mi mis tu tus su sus de del a al en con por para sin y e o u ni que si pero porque'.split(' '));
+
+function pronounceWord(word: string, accent: Accent, leaning: boolean) {
   const syllables = syllabify(word);
   const spoken = syllabify(SOUNDS_LIKE[word.toLowerCase()] ?? word);
   const sounds = soundsOf(spoken, accent);
-  const [main, second] = stresses(word, spoken);
+  const [main, second] = leaning ? [] : stresses(word, spoken);
   const ipa = sounds
     .map((s, i) => (i === main ? 'ˈ' : i === second ? 'ˌ' : i > 0 ? '.' : '') + toIpa(s))
     .join('');
   const respelling = sounds
     .map((s, i) => (i === main || i === second ? toRespelling(s).toUpperCase() : toRespelling(s)))
     .join('-');
-  return { syllables, stress: stresses(word, syllables), ipa, respelling };
+  return { syllables, stress: leaning ? [] : stresses(word, syllables), ipa, respelling };
 }
 
 /** Pronunciation of a word or phrase, computed from its spelling. */
 export function pronounce(text: string, accent: Accent = 'latam'): Pronunciation {
   const words = text.normalize('NFC').match(/\p{L}+/gu) ?? [];
-  const parts = words.map((w) => pronounceWord(w, accent));
+  const parts = words.map((w, i) => pronounceWord(w, accent, i < words.length - 1 && LEANING.has(w.toLowerCase())));
   return {
     syllables: parts.map((p) => p.syllables),
     stress: parts.map((p) => p.stress),

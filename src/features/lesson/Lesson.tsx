@@ -23,6 +23,7 @@ import { ReviewRun } from '../review/ReviewRun.tsx';
 import { Speak, WordByWord } from '../speaking/Speak.tsx';
 import { Listen, SpeedChoice, Transcript } from './Dialogue.tsx';
 import { Examples, Explain, Notes, Read, RealLife, SelfCheck, Sound, Tables, Welcome, WordPage, Write } from './pages.tsx';
+import { Points } from './Points.tsx';
 import { Scores } from './Scores.tsx';
 
 const NAMES: Record<Section, string> = { vocabulary: 'Vocabulary', grammar: 'Grammar', listening: 'Listening', speaking: 'Speaking', reading: 'Reading', writing: 'Writing', quiz: 'Quiz' };
@@ -320,6 +321,7 @@ function Finish({ plan, steps, answers, back, onGo, onFail }: { plan: SyllabusDa
         </div>
       )}
       {list.length > 0 && <><h2 className="mt-8 text-lead font-semibold">What you showed today</h2><p className="mt-1 text-soft">Right on the first try. Sounds covers what you know about pronunciation. Your speaking and free writing are yours to judge, so they aren’t here.</p><Scores scores={scoresOf(list)} /></>}
+      {list.length > 0 && <Points day={day} />}
       {worst.length > 0 && <><h2 className="mt-10 text-lead font-semibold">Coming back in your reviews</h2><ul className="mt-3 list-disc space-y-1 pl-5 marker:text-accent">{worst.map(([concept]) => <li key={concept}>{conceptName(concept)}</li>)}</ul></>}
       <div className="mt-12"><Notes day={day} /></div>
       <Actions>

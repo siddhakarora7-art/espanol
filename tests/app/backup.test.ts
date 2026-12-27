@@ -41,12 +41,14 @@ async function study() {
   await db.notes.put({ day: 2, text: 'ñ = ny “ish”\n', updatedAt: Date.now() });
   await db.spoken.add({ day: 2, key: 's1', at: Date.now(), rating: 'close' });
   await db.flags.add({ day: 2, key: 'g1', at: Date.now(), shown: 'Me ___ Ana.' });
+  await record.saveExplored('place:mexico-0', syllabus.days[4]!, true, 'Sí');
+  await record.saveTalk({ talk: 'coffee', ending: 'warm', hints: 0, replies: 8, polite: 4, clear: 1 });
   await db.recordings.put({ key: '2-s1', day: 2, es: 'Hola', at: Date.now(), type: 'audio/mp4', seconds: 1.5, bytes: Uint8Array.from({ length: 70_000 }, (_, i) => i % 256).buffer });
   await record.completeDay(2);
 }
 
 const LOOK = { theme: 'light', speed: 0.7, motion: 'reduce' } as const;
-const empty: Rows = { lessonProgress: [], attempts: [], cards: [], assessments: [], writings: [], spoken: [], studyTime: [], notes: [], savedWords: [], flags: [] };
+const empty: Rows = { lessonProgress: [], attempts: [], cards: [], assessments: [], writings: [], spoken: [], studyTime: [], notes: [], savedWords: [], flags: [], talks: [] };
 
 describe('a backup file', () => {
   it('brings back everything, exactly, on an empty device', async () => {
@@ -143,7 +145,7 @@ describe('restoring', () => {
     at(3);
     const mine = (await answer('nada'))!;
     await backup.restore(file, 'combine');
-    expect(await db.attempts.count()).toBe(3);
+    expect(await db.attempts.count()).toBe(4);
     await record.overrule(mine);
     expect(await db.attempts.get(mine)).toMatchObject({ given: 'nada', overruled: true });
   });
@@ -195,5 +197,13 @@ it('an app update keeps everything, and a copy from before it', async () => {
   old.close();
   await db.open();
   expect(await db.notes.toArray()).toEqual([{ day: 1, text: 'mine', updatedAt: 1 }]);
-  expect(await db.restorePoints.toArray()).toMatchObject([{ before: 'update', rows: { lessonProgress: [{ day: 1, step: 'g1' }], notes: [{ text: 'mine' }] } }]);
+  const points = await db.restorePoints.toArray();
+  expect(points[0]).toMatchObject({ before: 'update', rows: { lessonProgress: [{ day: 1, step: 'g1' }], notes: [{ text: 'mine' }] } });
+  // A conversation finished since then is not touched by going back to a copy that knew nothing of conversations.
+  await record.saveTalk({ talk: 'coffee', ending: 'warm', hints: 0, replies: 8, polite: 4, clear: 1 });
+  const { talks: _, ...older } = points[0]!.rows;
+  const id = await db.restorePoints.add({ at: 1, before: 'update', rows: older as Rows });
+  await backup.goBackTo(id!);
+  expect(await db.talks.count()).toBe(1);
+  expect(await db.notes.toArray()).toHaveLength(1);
 });

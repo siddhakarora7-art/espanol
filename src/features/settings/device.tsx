@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useCourse, useInstall, useOffline, usePreferences } from '../../app/hooks.ts';
-import { PHASES } from '../../content/phases.ts';
+import { PHASES, WORLD } from '../../content/phases.ts';
 import { Button, Choice } from '../../design/controls.tsx';
 import { install, type InstallWay } from '../../services/install.ts';
 import { countRecordings, download, removeRecordings, stopDownload, type PhaseAudio } from '../../services/offline.ts';
@@ -52,7 +52,9 @@ export function OfflineUse() {
   const { app, phases, busy, problem } = useOffline();
   const { autoDownload } = usePreferences();
   useEffect(() => { void countRecordings(); }, []);
-  const missing = phases?.filter((p) => p.have < p.of) ?? [];
+  // The course first, then the world.
+  const list = [...phases ?? []].sort((a, b) => (a.phase || Infinity) - (b.phase || Infinity));
+  const missing = list.filter((p) => p.have < p.of);
   const unrecorded = phases ? PHASES.filter((p) => !phases.some((x) => x.phase === p.phase)).map((p) => p.name) : [];
   const byHand = () => preferences.set({ autoDownload: false });
   return (
@@ -61,13 +63,13 @@ export function OfflineUse() {
       {app !== 'unavailable' && app !== 'interrupted' && phases && (
         <>
           <Choice
-            name="download" legend="Download recordings" hint="Automatically means the phase you’re in and the next one."
+            name="download" legend="Download recordings" hint="Automatically means the phase you’re in, the next one, and the World page."
             value={autoDownload ? 'auto' : 'ask'} onChange={(value) => preferences.set({ autoDownload: value === 'auto' })}
             options={[{ value: 'auto', label: 'Automatically' }, { value: 'ask', label: 'When I ask' }]}
           />
           <div className="max-w-xl">
             <ul className="border-t border-line">
-              {phases.map((p) => (
+              {list.map((p) => (
                 <Phase
                   key={p.phase} audio={p} busy={busy?.includes(p.phase) ?? false} free={!busy}
                   onStop={() => { byHand(); stopDownload(); }} onRemove={() => { byHand(); void removeRecordings(p.phase); }}
@@ -85,10 +87,10 @@ export function OfflineUse() {
 }
 
 function Phase({ audio: { phase, have, of, bytes }, busy, free, onStop, onRemove }: { audio: PhaseAudio; busy: boolean; free: boolean; onStop: () => void; onRemove: () => void }) {
-  const name = PHASES[phase - 1]!.name;
+  const name = phase === WORLD ? 'Conversations, countries and places' : PHASES[phase - 1]!.name;
   const complete = have === of;
   return (
-    <li data-phase={phase} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line py-3">
+    <li data-phase={phase || undefined} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line py-3">
       <div className="min-w-0 flex-1 basis-56">
         <p>{name}<span className="block text-small text-soft tabular-nums">{complete ? `Ready offline, ${size(bytes)}` : have || busy ? `${have} of ${of} recordings, ${size(bytes * have / of)} of ${size(bytes)}` : `Not downloaded, ${size(bytes)}`}</span></p>
         {busy && <div className="mt-2 h-1.5 overflow-hidden rounded-[2px] bg-line" role="progressbar" aria-label={`Downloading ${name}`} aria-valuemin={0} aria-valuemax={of} aria-valuenow={have}><div className="h-full bg-accent" style={{ width: `${(have / of) * 100}%` }} /></div>}

@@ -6,6 +6,7 @@ import { cardId, newCard, readyToProduce, review, type Grade } from '../engine/m
 import { correct, type Attempt } from '../engine/skills.ts';
 import { factsOf, type Section } from '../engine/steps.ts';
 import { scoresOf } from '../engine/summary.ts';
+import type { TalkResult } from '../world/journey.ts';
 import { db } from './db.ts';
 
 /** Every change to your saved learning goes through here, one complete transaction at a time. */
@@ -29,7 +30,7 @@ export async function openSitting(day: number, step?: string): Promise<Sitting> 
     const { step: at, startedAt, quizAt } = (await db.lessonProgress.get(day))!;
     const answers: Sitting['answers'] = {};
     for (const a of await db.attempts.where('day').equals(day).sortBy('at')) {
-      if (a.sitting === 'review' || a.at < (a.sitting === 'assessment' ? quizAt ?? startedAt : startedAt)) continue;
+      if (a.sitting === 'review' || a.sitting === 'explore' || a.at < (a.sitting === 'assessment' ? quizAt ?? startedAt : startedAt)) continue;
       const before = answers[a.key];
       answers[a.key] = before ? { ...before, last: a.result } : { first: a.result, last: a.result, given: a.given ?? '', id: a.id! };
     }
@@ -102,6 +103,12 @@ export const gradeCard = (id: string, grade: Grade) =>
 /** A review answer is evidence too. */
 export const saveReviewAnswer = (key: string, day: SyllabusDay, facts: Pick<Attempt, 'skill' | 'concepts' | 'cefr' | 'produce'>, result: Attempt['result'], given = '') =>
   db.attempts.add({ at: Date.now(), day: day.day, key, sitting: 'review', ...facts, result, given });
+
+/** An answer about a country or a place. It earns experience, but says nothing about a skill. */
+export const saveExplored = (key: string, day: SyllabusDay, right: boolean, given: string) =>
+  db.attempts.add({ at: Date.now(), day: day.day, key, sitting: 'explore', skill: 'vocabulary', concepts: [], cefr: day.cefr, produce: false, result: right ? 'right' : 'wrong', given });
+
+export const saveTalk = (result: Omit<TalkResult, 'id' | 'at'>) => db.talks.add({ at: Date.now(), ...result });
 
 const gradeFor = (share: number): Grade => (share >= 0.8 ? 'good' : share >= 0.6 ? 'hard' : 'again');
 

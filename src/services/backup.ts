@@ -64,9 +64,11 @@ const replaceAll = (before: RestorePoint['before'], coming: Rows, next: (now: Ro
     await addRestorePoint(tx, before, withRecordings);
     const rows = next(await readRows(tx, withRecordings));
     for (const name of [...TABLES, ...(withRecordings ? ['recordings' as const] : [])]) {
+      // A restore point from before this table existed says nothing about it.
+      if (!rows[name]) continue;
       await tx.table(name).clear();
       // Sorted by time where there is one, so that new numbers follow the order things happened in.
-      await tx.table(name).bulkPut([...rows[name]!].sort((a, b) => ('at' in a && 'at' in b ? a.at - b.at : 0)));
+      await tx.table(name).bulkPut([...rows[name]].sort((a, b) => ('at' in a && 'at' in b ? a.at - b.at : 0)));
     }
   });
 

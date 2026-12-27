@@ -29,7 +29,7 @@ export default defineConfig({
     react(), tailwindcss(), recordings(),
     VitePWA({
       strategies: 'injectManifest', srcDir: 'src', filename: 'sw.ts', injectRegister: false,
-      injectManifest: { globPatterns: ['**/*.{html,js,css,woff2,svg,png,txt,md,webmanifest}'] },
+      injectManifest: { globPatterns: ['**/*.{html,js,css,woff2,svg,png,webp,txt,md,webmanifest}'] },
       manifest: {
         name: 'ESPAÑOL', short_name: 'ESPAÑOL', description: 'A 120-day Spanish course that runs in your browser, online or offline.',
         lang: 'en', start_url: './', scope: './', id: './', display: 'standalone', background_color: '#222325', theme_color: '#222325', categories: ['education'],

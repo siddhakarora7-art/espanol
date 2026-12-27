@@ -8,8 +8,11 @@ export interface Attempt {
   day: number;
   /** The exercise, or the review card, that was answered. */
   key: string;
-  /** `again` marks a second go at the same question. It is saved, but never counted as evidence. */
-  sitting: 'lesson' | 'again' | 'review' | 'assessment';
+  /**
+   * `again` marks a second go at the same question, and `explore` a question about a country or a place.
+   * Both are saved, but neither is evidence of a skill.
+   */
+  sitting: 'lesson' | 'again' | 'review' | 'assessment' | 'explore';
   skill: Skill;
   concepts: string[];
   cefr: Cefr;
@@ -26,7 +29,7 @@ export const ENOUGH = 8;
 const WINDOW = 20;
 
 export const correct = (a: Pick<Attempt, 'result'>) => a.result !== 'wrong';
-export const isEvidence = (a: Attempt) => a.sitting !== 'again';
+export const isEvidence = (a: Attempt) => a.sitting !== 'again' && a.sitting !== 'explore';
 
 /** `attempts` in time order. Reading and listening cannot involve producing Spanish, so they do not need to. */
 export function statusOf(attempts: readonly Attempt[], needsProduction: boolean): Status {

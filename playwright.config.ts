@@ -14,6 +14,6 @@ export default defineConfig({
     { name: 'iphone', use: devices['iPhone 15'] },
     { name: 'ipad', use: devices['iPad (gen 11)'] },
     { name: 'mac-safari', use: { ...devices['Desktop Safari'], viewport: { width: 1440, height: 900 } } },
-    { name: 'mac-chrome', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 }, launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] } } },
+    { name: 'mac-chrome', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 720 }, launchOptions: { args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } } },
   ],
 });

@@ -45,6 +45,19 @@ Alegreya looks smaller than Archivo at the same size, so `<Es>` sets it 12% larg
 - Feedback is a coloured rule, a word and a reason. Never a sound, a score or an animation.
 - A word you tap opens its note under the sentence, so the sentence stays readable.
 
+## The world
+
+- The course's tilde crosses the Atlantic from Mexico City to Madrid, one slice a day. A country wears its phase's pigment, pale until you reach it.
+- Pictures are flat shapes in the six pigments, in 2D and 3D alike. The light is warm.
+- Dots mark what can be pressed. They keep their size at every scale and stay at least 24px apart. On a phone the picture stays large and slides sideways.
+- Glass is used only over the map and the places, for the one line that belongs to what you're pointing at.
+- A conversation is set like a play: who speaks on the left, what they say beside it.
+- A word card is plain until you own it. Then it fills with its phase's pigment.
+
+## Points, badges and ideas
+
+The level is a Spanish number word, and says it counts work, not ability. A badge names something you did. Ideas for the day are a short list that never says what you skipped. Nothing celebrates, counts down or can be lost.
+
 ## Charts
 
 One accent series and at most one grey one for comparison. Each chart has a readout for pointer and arrow keys, and the same numbers as a table. A bar is grey until there are eight answers behind it.

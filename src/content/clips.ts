@@ -11,6 +11,7 @@ const DIGITS = ['cero', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete'
 /** What the speech engine reads: closing punctuation gives single words a natural ending. */
 export const spoken = (text: string) => {
   const plain = clean(text)
+    .replace(/\b911\b/g, 'nueve once')
     .replace(/(\w+)@(\w+)\.mx\b/g, '$1 arroba $2 punto eme equis')
     .replace(/\b\d(?:[ \d]{6,})\d\b/g, (phone) => [...phone.replaceAll(' ', '')].map((d) => DIGITS[+d]).join(', '))
     .replace(/…?\s*\/\s*/g, ', ').replaceAll('…', ',').replace(/[,\s]+$/, '');

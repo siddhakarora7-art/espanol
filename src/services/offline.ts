@@ -1,4 +1,4 @@
-import { PHASES, phaseOf } from '../content/phases.ts';
+import { PHASES, phaseOf, WORLD } from '../content/phases.ts';
 import { AUDIO_CACHE } from './clips-cache.ts';
 
 /** Keeps the app and its recordings on this device, and swaps in new versions when you say so. */
@@ -88,8 +88,8 @@ export async function countRecordings() {
   }
 }
 
-/** The phase you are in, and the next one. */
-export const phasesAhead = (day: number): number[] => [phaseOf(day), phaseOf(day) + 1].filter((phase) => phase <= PHASES.length);
+/** The phase you are in, the next one, then the conversations and places. In the order they're needed. */
+export const phasesAhead = (day: number): number[] => [...[phaseOf(day), phaseOf(day) + 1].filter((phase) => phase <= PHASES.length), WORLD];
 
 const AT_ONCE = 16;
 /** How long to wait before each new try, in milliseconds. One lost request shouldn't end a long download. */
@@ -117,7 +117,7 @@ async function fetchMissing(phases: readonly number[]) {
   const index = await recordings();
   const cache = await caches.open(AUDIO_CACHE);
   const stored = await storedUrls(cache);
-  const missing = phases.flatMap((phase) => (index[phase]?.ids ?? []).map((id) => urlOf(phase, id))).filter((url) => !stored.has(url));
+  const missing = phases.flatMap((phase) => (index[phase]?.ids ?? []).map((id) => urlOf(phase, id))).filter((url) => !stored.has(url)).reverse();
   const total = missing.length;
   let told = 0;
   const work = async () => {

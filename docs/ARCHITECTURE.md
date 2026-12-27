@@ -1,6 +1,6 @@
 # ESPAÑOL: architecture and implementation plan
 
-Status: **approved**. Stages 1 to 5 of 8 are complete: see [the curriculum](CURRICULUM.md) and [the design notes](DESIGN.md). Days 1–20 are written and recorded, and can be taken in the app, online or offline, with review, speaking practice, progress and backups.
+Status: **approved**. Stages 1 to 6 of 8 are complete: see [the curriculum](CURRICULUM.md) and [the design notes](DESIGN.md). Days 1–20 are written and recorded, and can be taken in the app, online or offline, with review, speaking practice, progress and backups. The world map, ten conversations, five places, grammar lab and word cards are open too.
 Date: 23 December 2026
 
 ## 1. What this is
@@ -166,11 +166,13 @@ interface Exercise {
 | `assessments` | Full results per skill |
 | `writings`, `recordings` | Your texts, and your voice clips as audio files |
 | `bookmarks`, `notes`, `contentFlags` | Saved items, personal notes, "this looks wrong" reports |
-| `collection`, `achievements`, `xpEvents` | Cards and badges, each linked to the attempt that earned it |
+| `talks` | Every conversation you finished: how it ended, and how many lines you translated |
 | `studySessions` | Active study time; pauses when you are idle or the tab is hidden |
 | `restorePoints` | The last three automatic copies, taken before every restore and database upgrade |
 
 Every answer is saved as you give it, so a refresh mid-lesson resumes on the same step.
+
+Points, level, cards and badges aren't stored. They are worked out from these records each time (`src/world/journey.ts`), so they can never disagree with what you did.
 
 ## 6. Curriculum
 
@@ -289,15 +291,15 @@ Phase 1 came to 31 MB for 63 minutes of speech. Later phases have longer texts, 
 | **World map** | All 20 Spanish-speaking countries plus Puerto Rico. Ten full modules (the six you named, plus Cuba, Ecuador, Uruguay and the Dominican Republic) and eleven shorter ones, covering regional words, pronunciation, culture and a mini challenge |
 | **Vocabulary world** | Browsable by topic. Concrete words get illustrations; abstract words get typographic cards, because a forced picture teaches the wrong thing |
 | **Grammar lab** | Sentence builder, drag-and-drop ordering with tap and keyboard alternatives, live conjugation tables, gap fills, and visual explainers for *ser/estar*, past tenses and pronoun order |
-| **Conversation simulator** | Ten scenarios of about 12–20 exchanges. Choices affect politeness, clarity and outcome, with at least three endings each and a review of better phrasings |
+| **Conversation simulator** | Ten scenarios, 6 to 16 replies long depending on what you say. Choices affect politeness, clarity and outcome, with at least three endings each and a review of better phrasings |
 | **Scenes** | Café and Mexico City market in 3D; airport, restaurant and Madrid street in 2D. Each has about 15 labelled objects, tasks and a linked conversation. 3D scenes have a 2D fallback |
 
 ### Progress mechanics
 
 - **XP** comes only from demonstrated learning: first-try answers, delayed recall and assessments. Opening the app earns nothing.
 - **Cards** are collected when you recall a word after at least seven days.
-- **Badges** name an ability, such as "Ordered a full meal without hints".
-- **Scenes and country modules** unlock through related units.
+- **Badges** name an ability, such as "Ordered at a café and checked the bill", earned without translating a line.
+- **Scenes and country modules** open with a checkpoint or a related day. If you're curious, you can open them early.
 - **Daily missions** are three suggestions built from your weak areas. They expire silently.
 - There are no streaks, hearts, penalties or notifications.
 

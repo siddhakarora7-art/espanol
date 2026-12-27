@@ -52,6 +52,31 @@ test('without a connection the app opens, and a whole lesson can be taken and is
   forgive(problems);
 });
 
+test('the world works without a connection too, drawings included', async ({ page, site, problems }) => {
+  test.setTimeout(60_000);
+  await page.addInitScript(() => localStorage.setItem('espanol.preferences', '{"welcomed":true,"autoDownload":false,"safetySeen":true}'));
+  await begin(page, site);
+  await site.down();
+  await visit(page, '/world');
+  await expect(page.getByRole('region', { name: 'Countries' }).getByRole('link')).toHaveCount(21);
+  const picture = page.getByRole('link', { name: /El Café Luna/ }).locator('img');
+  await picture.scrollIntoViewIfNeeded();
+  await expect.poll(() => picture.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(1000);
+  await visit(page, '/place/cafe');
+  await page.getByRole('button', { name: 'Open it early' }).click();
+  await expect(page.getByRole('slider', { name: 'Look left or right' }).or(page.getByText('This device can’t show the place in 3D'))).toBeVisible({ timeout: 30_000 });
+  await visit(page, '/place/calle');
+  await page.getByRole('button', { name: 'Open it early' }).click();
+  await expect(page.locator('[data-picture] svg')).toBeVisible();
+  await visit(page, '/talk/meeting');
+  await page.getByRole('button', { name: 'Open it early' }).click();
+  await page.getByRole('button', { name: 'Start talking' }).click();
+  await expect(page.getByRole('region', { name: 'What do you say?' })).toBeVisible();
+  await visit(page, '/practice/lab/verbs');
+  await expect(page.getByRole('row', { name: /^yo/ })).toContainText('hablo');
+  forgive(problems);
+});
+
 test('recordings download by themselves, then play without a connection', async ({ page, site, problems, browserName }) => {
   test.setTimeout(90_000);
   await begin(page, site, { autoDownload: true });
@@ -59,6 +84,7 @@ test('recordings download by themselves, then play without a connection', async 
   await expect(page.getByRole('heading', { name: 'Offline' })).toBeInViewport();
   await expect(offlinePart(page)).toContainText('open without a connection');
   await expect(offlinePart(page).getByText('Ready offline, 30 MB')).toBeVisible({ timeout: 60_000 });
+  await expect(offlinePart(page).getByText('Ready offline, 17 MB')).toBeVisible({ timeout: 60_000 });
   // Each one was fetched once.
   const clips = site.requests.filter((path) => path.endsWith('.m4a'));
   expect(clips.length).toBe(new Set(clips).size);
@@ -149,7 +175,7 @@ test('a recording heard once is kept, and one that isn’t here says so', async 
   forgive(problems);
 });
 
-test('a new version waits for you, leaves lessons alone and keeps your progress', async ({ page, context, site }) => {
+test('a new version waits for you, leaves lessons alone and keeps your progress', async ({ page, context, site, problems }) => {
   await begin(page, site);
   const version = (p: Page) => p.locator('html').getAttribute('data-version');
   await page.getByRole('link', { name: 'Start Day 1' }).click();
@@ -180,4 +206,6 @@ test('a new version waits for you, leaves lessons alone and keeps your progress'
   await expect(notice(page)).toBeVisible();
   await page.getByRole('button', { name: 'Update now' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-version', '2');
+  // Safari's engine sometimes reports a request that was cut off as the old version handed over. The page above had already recovered.
+  if (problems.some((p) => p === 'Service Worker context closed')) problems.splice(0, Infinity, ...problems.filter((p) => !/Service Worker context closed|^Cannot load \.$/.test(p)));
 });

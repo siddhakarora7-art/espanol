@@ -45,7 +45,7 @@ function mergeCard(a: ReviewCard, b: ReviewCard): ReviewCard {
 const mergeAttempt = (a: Attempt, b: Attempt): Attempt => (b.overruled && !a.overruled ? { ...b, id: a.id! } : a);
 
 /** Rows from another database, ready to be numbered afresh in this one. */
-export const renumbered = (rows: Rows): Rows => ({ ...rows, attempts: unnumbered(rows.attempts), assessments: unnumbered(rows.assessments), spoken: unnumbered(rows.spoken), flags: unnumbered(rows.flags) });
+export const renumbered = (rows: Rows): Rows => ({ ...rows, attempts: unnumbered(rows.attempts), assessments: unnumbered(rows.assessments), spoken: unnumbered(rows.spoken), flags: unnumbered(rows.flags), talks: unnumbered(rows.talks) });
 
 export function merge(ours: Rows, from: Rows): Rows {
   const theirs = renumbered(from);
@@ -63,6 +63,7 @@ export function merge(ours: Rows, from: Rows): Rows {
     notes: union(ours.notes, theirs.notes, (n) => n.day, newer((n) => n.updatedAt)),
     savedWords: union(ours.savedWords, theirs.savedWords, (w) => w.word, same),
     flags: union(ours.flags, theirs.flags, (f) => `${f.at} ${f.day} ${f.key}`, same),
+    talks: union(ours.talks, theirs.talks, (t) => `${t.at} ${t.talk}`, same),
     ...(theirs.recordings && { recordings: union(ours.recordings ?? [], theirs.recordings, (r) => r.key, newer((r) => r.at)) }),
   };
 }

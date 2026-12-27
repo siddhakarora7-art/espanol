@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 
-const TYPES: Record<string, string> = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', woff2: 'font/woff2', m4a: 'audio/mp4', webmanifest: 'application/manifest+json' };
+const TYPES: Record<string, string> = { html: 'text/html', js: 'text/javascript', css: 'text/css', svg: 'image/svg+xml', png: 'image/png', webp: 'image/webp', woff2: 'font/woff2', m4a: 'audio/mp4', webmanifest: 'application/manifest+json' };
 
 /** The built site under /espanol/, as GitHub serves it, but one that can be switched off, slowed down or updated. */
 export class Site {

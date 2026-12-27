@@ -12,6 +12,7 @@ import type { Summary } from '../../engine/summary.ts';
 import { conceptName, KIND, planOf } from '../day/outline.ts';
 import { LastBackup } from '../settings/Backup.tsx';
 import { SKILL_NAMES } from '../lesson/Scores.tsx';
+import { Badges, Level } from './Badges.tsx';
 import { advice } from './NextUp.tsx';
 
 const STATUS: Record<Status, string> = { mastered: 'Mastered', developing: 'Developing', 'not-shown': 'Not yet shown' };
@@ -23,7 +24,7 @@ export function duration(seconds: number): string {
   return `${hours} ${hours === 1 ? 'hour' : 'hours'}${minutes % 60 ? ` ${minutes % 60} min` : ''}`;
 }
 
-const Section = ({ id, title, intro, children }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) => (
+export const Section = ({ id, title, intro, children }: { id: string; title: string; intro?: ReactNode; children: ReactNode }) => (
   <section aria-labelledby={id} className="grid gap-x-12 gap-y-6 border-t border-line py-10 lg:grid-cols-[16rem_1fr]">
     <div><h2 id={id} className="text-title wide font-semibold">{title}</h2>{intro && <p className="mt-3 max-w-prose text-soft">{intro}</p>}</div>
     <div className="min-w-0">{children}</div>
@@ -67,6 +68,8 @@ function Report({ summary: s, done }: { summary: Summary; done: ReadonlySet<numb
         <div className="max-w-prose"><h2 className="font-semibold">What to do next</h2><p>{why}</p></div>
         {to && <ButtonLink to={to}>{action}</ButtonLink>}
       </div>
+
+      <Level />
 
       <Section id="skills" title="Skills" intro="Your first tries, up to the last 50 in each skill. Second goes don’t count. A grey bar means too few answers to trust yet. Sounds covers what you know about pronunciation, not how you speak.">
         <dl className="border-t border-line">
@@ -135,6 +138,8 @@ function Report({ summary: s, done }: { summary: Summary; done: ReadonlySet<numb
             ))}</ul>
           : <p className="text-soft">Your first checkpoint is on Day 5.</p>}
       </Section>
+
+      <Badges />
 
       <Section id="backup" title="Backup" intro="All of this exists only in this browser, unless you save a copy.">
         <LastBackup />

@@ -64,6 +64,17 @@ export async function recallOf(lesson: DayLesson, since: number): Promise<Review
   return shuffle(await items(cards.filter((c) => (c.lastReview ?? 0) < since)), `recall${lesson.day}`);
 }
 
+/** Mixed practice of one kind, from every day you've opened. It starts somewhere else each day. */
+export async function drill(type: Exercise['type'], seed: string, count = 8): Promise<ReviewItem[]> {
+  const begun = new Set((await db.lessonProgress.toArray()).filter((p) => p.step).map((p) => p.day));
+  const plans = syllabus.days.filter((d) => begun.has(d.day) && isWritten(d.day));
+  const found = await Promise.all(plans.map(async (plan) =>
+    exercisesOf(await loadLesson(plan.day))
+      .filter(({ block, exercise }) => SECTIONS.includes(block as Section) && exercise.type === type)
+      .map(({ block, exercise }) => ({ key: `${plan.day}-${exercise.id}`, kind: 'exercise' as const, plan, exercise, facts: factsOf(exercise, block as Section, plan) }))));
+  return shuffle(found.flat(), seed).slice(0, count);
+}
+
 /** Extra practice on one grammar topic. */
 export const practiceOn = async (concept: string, count = 8): Promise<ReviewItem[]> => {
   const found = await exercisesOn(concept);

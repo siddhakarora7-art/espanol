@@ -9,6 +9,11 @@ import { checkLesson, checkSyllabus } from '../src/content/checks.ts';
 import { clipsOf } from '../src/content/clips.ts';
 import { coverage } from '../src/content/coverage.ts';
 import { loadLessons } from '../src/content/load-lessons.ts';
+import { countries, scenes, talks } from '../src/world/all.ts';
+import { checkCountry, checkScene } from '../src/world/check-places.ts';
+import { checkTalk } from '../src/world/check-talk.ts';
+import { WORLD } from '../src/content/phases.ts';
+import { worldClips } from '../src/world/clips.ts';
 
 const show = (flag: string) => process.argv.includes(flag);
 const lessons = await loadLessons();
@@ -46,6 +51,12 @@ for (const { file, lesson } of lessons) {
   }
 }
 
+const named = (where: string, found: string[]) => problems.push(...found.map((message) => ({ where, message })));
+for (const t of talks) named(`conversation ${t.id}`, checkTalk(t, syllabus));
+for (const c of countries) named(`country ${c.id}`, checkCountry(c));
+for (const s of scenes) named(`place ${s.id}`, checkScene(s, new Set(talks.map((t) => t.id))));
+needed.set(WORLD, new Set(worldClips().map((c) => c.id)));
+
 let clipCount = 0;
 if (!show('--no-audio')) {
   for (const [phase, ids] of needed) {
@@ -54,15 +65,15 @@ if (!show('--no-audio')) {
     const files = new Set((await readdir(folder).catch(() => [] as string[])).map((f) => f.replace(/\.m4a$/, '')));
     const missing = [...ids].filter((id) => !files.has(id));
     const unused = [...files].filter((id) => !ids.has(id));
-    if (missing.length) problems.push({ where: `phase ${phase} audio`, message: `${missing.length} clips are missing` });
-    if (unused.length) problems.push({ where: `phase ${phase} audio`, message: `${unused.length} clips are no longer used` });
+    if (missing.length) problems.push({ where: `audio p${phase}`, message: `${missing.length} clips are missing` });
+    if (unused.length) problems.push({ where: `audio p${phase}`, message: `${unused.length} clips are no longer used` });
   }
 }
 
 const words = syllabus.days.reduce((n, d) => n + d.words.length, 0);
 console.log(
   `Syllabus: ${syllabus.days.length} days, ${words} words, ${Object.keys(syllabus.concepts).length} concepts. `
-    + `Lessons written: ${lessons.length} of 120.${clipCount ? ` Audio clips: ${clipCount}.` : ''}`,
+    + `Lessons written: ${lessons.length} of 120. World: ${talks.length} conversations, ${countries.length} countries, ${scenes.length} places.${clipCount ? ` Audio clips: ${clipCount}.` : ''}`,
 );
 if (problems.length) {
   for (const p of problems) console.error(`✗ ${p.where}: ${p.message}`);

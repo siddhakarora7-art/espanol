@@ -29,7 +29,7 @@ const score = z.object({ skill: z.enum(SKILLS), right: count, of: count });
 const row = {
   lessonProgress: z.object({ day, startedAt: time, completedAt: time.optional(), step: z.string(), skippedAt: time.optional(), quizAt: time.optional(), ticked: ticks.optional(), activeSeconds: count }),
   attempts: z.object({
-    id: z.number().optional(), at: time, day, key: z.string(), sitting: z.enum(['lesson', 'again', 'review', 'assessment']), skill: z.enum(SKILLS), concepts: z.array(z.string()),
+    id: z.number().optional(), at: time, day, key: z.string(), sitting: z.enum(['lesson', 'again', 'review', 'assessment', 'explore']), skill: z.enum(SKILLS), concepts: z.array(z.string()),
     cefr: z.enum(CEFR), produce: z.boolean(), result: z.enum(['right', 'nearly', 'wrong']), given: z.string().optional(), overruled: z.boolean().optional(),
   }),
   cards: z.object({
@@ -44,6 +44,7 @@ const row = {
   notes: z.object({ day, text: z.string(), updatedAt: time }),
   savedWords: z.object({ word: z.string().min(1), day, at: time }),
   flags: z.object({ id: z.number().optional(), day, key: z.string(), at: time, shown: z.string() }),
+  talks: z.object({ id: z.number().optional(), at: time, talk: z.string(), ending: z.string(), hints: count, replies: count, polite: z.number(), clear: z.number() }),
 } satisfies { [T in (typeof TABLES)[number]]: z.ZodType<Rows[T][number]> };
 
 const recording = z.object({ key: z.string(), day, es: z.string(), at: time, type: z.string().regex(/^audio\//), seconds: count, bytes: z.string().transform(fromBase64) }) satisfies z.ZodType<Recording, unknown>;

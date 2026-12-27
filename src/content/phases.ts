@@ -18,4 +18,7 @@ export const PHASES: Phase[] = [
   { phase: 6, name: 'Real-world practice', pigment: 'Plata', origin: 'silver from the mountain above Potosí, in Bolivia.', aim: 'News, essays, presentations, simulations and the final assessment.' },
 ];
 
+/** Recordings for the map, the conversations and the places are kept as if they were a phase before the first. */
+export const WORLD = 0;
+
 export const phaseOf = (day: number) => Math.min(PHASES.length, Math.ceil(day / DAYS_PER_PHASE));

@@ -9,6 +9,7 @@ import { useCourse, useOffline, useStudyTime } from './hooks.ts';
 const PLACES: { to: string; label: string; icon: IconName }[] = [
   { to: '/', label: 'Today', icon: 'today' },
   { to: '/course', label: 'Course', icon: 'course' },
+  { to: '/world', label: 'World', icon: 'world' },
   { to: '/practice', label: 'Practise', icon: 'practise' },
   { to: '/progress', label: 'Progress', icon: 'progress' },
   { to: '/settings', label: 'Settings', icon: 'settings' },
@@ -20,8 +21,8 @@ export function Layout() {
   const { update } = useOffline();
   const { pathname } = useLocation();
   const inDay = pathname.startsWith('/day/');
-  // Practice counts as study time. Lessons count their own. Looking at settings or statistics does not count.
-  useStudyTime(undefined, pathname.startsWith('/practice'));
+  // Practice and reading about a country count as study time. Lessons count their own. Looking at settings or statistics does not count.
+  useStudyTime(undefined, /^\/(practice|world\/)/.test(pathname));
   return (
     <div data-phase={phaseOf(next ?? COURSE_DAYS)} className="min-h-dvh pb-[calc(4.25rem+env(safe-area-inset-bottom))] md:pb-0 md:pl-24">
       <a href="#content" onClick={(e) => { e.preventDefault(); document.getElementById('content')?.focus(); }} className="fixed top-2 left-2 z-20 -translate-y-20 rounded-control bg-ink px-4 py-2 text-ground focus:translate-y-0">
@@ -36,7 +37,7 @@ export function Layout() {
             <li key={to} className="flex-1">
               <NavLink
                 to={to} end={to === '/'} viewTransition
-                className={({ isActive }) => `flex min-h-17 flex-col items-center justify-center gap-1 text-small ${isActive || (inDay && to === '/course') ? 'font-semibold text-accent' : 'text-soft hover:text-ink'}`}
+                className={({ isActive }) => `flex min-h-17 flex-col items-center justify-center gap-1 text-small max-md:[font-stretch:72%] ${isActive || (inDay && to === '/course') ? 'font-semibold text-accent' : 'text-soft hover:text-ink'}`}
               >
                 <Icon name={icon} />
                 {label}

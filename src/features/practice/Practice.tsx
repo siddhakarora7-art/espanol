@@ -32,6 +32,8 @@ export function Practice() {
         {ready ? <ButtonLink to="/review" className="mt-6">Start a review</ButtonLink> : null}
       </section>
       <Row to="/practice/speaking" title="Speaking">Say lines aloud and compare yourself with the recording, or take a part in a conversation from a lesson.</Row>
+      <Row to="/practice/lab" title="Grammar lab">Take sentences apart, fill in verb tables from memory, and see how the hard parts of Spanish fit together.</Row>
+      <Row to="/world" title="Conversations">Ten situations with people who answer back, from ordering a coffee to calling for help. They’re on the World page.</Row>
       <Row to="/practice/words" title="Your words">Every word you’ve met, how well it’s holding, and the ones you saved.</Row>
       <section aria-labelledby="weak" className="grid gap-x-12 gap-y-3 border-y border-line py-6 md:grid-cols-[16rem_1fr]">
         <h2 id="weak" className="text-title wide font-semibold">Weak spots</h2>

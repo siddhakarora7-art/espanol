@@ -52,6 +52,15 @@ describe('pronounce', () => {
     expect(result.respelling).toBe('BWEH-nohs DEE-ahs');
   });
 
+  it('leaves small words unstressed inside a phrase, but not on their own', () => {
+    expect(pronounce('la mesa')).toMatchObject({ ipa: 'la ˈme.sa', respelling: 'lah MEH-sah', stress: [[], [0]] });
+    expect(pronounce('por favor').ipa).toBe('poɾ faˈboɾ');
+    expect(pronounce('¿Y tú?').ipa).toBe('i ˈtu');
+    expect(pronounce('¿Por qué?').ipa).toBe('poɾ ˈke');
+    expect(pronounce('Él es Diego').ipa).toBe('ˈel ˈes ˈdje.ɡo');
+    expect(pronounce('el').ipa).toBe('ˈel');
+  });
+
   it.each([
     ['hola', 'OH-lah'],
     ['gracias', 'GRAH-syahs'],

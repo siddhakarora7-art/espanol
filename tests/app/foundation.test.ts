@@ -111,8 +111,8 @@ describe('installing', () => {
   });
 });
 
-it('downloads the phase you are in and the next, up to the last', () => {
-  expect([1, 20, 21, 100, 101, 120].map(phasesAhead)).toEqual([[1, 2], [1, 2], [2, 3], [5, 6], [6], [6]]);
+it('downloads the phase you are in, the next one if there is one, then the world', () => {
+  expect([1, 20, 21, 100, 101, 120].map(phasesAhead)).toEqual([[1, 2, 0], [1, 2, 0], [2, 3, 0], [5, 6, 0], [6, 0], [6, 0]]);
 });
 
 it('every recording address is recognised, and the app’s own downloads are let through', () => {
