@@ -67,3 +67,17 @@ for (const phase of [1, 2, 3, 4, 5, 6]) {
     expect(found).toEqual([]);
   });
 }
+
+test('a device that can’t keep up gets a calmer version, and can still ask for the flight', async ({ page }) => {
+  await enter(page, { done: 12 });
+  await page.evaluate(() => sessionStorage.setItem('espanol.calm', '1'));
+  await page.reload();
+  await expect(page.locator('html')).toHaveAttribute('data-pace', 'calm');
+  await expect(page.getByRole('link', { name: 'Start Day 13' })).toBeVisible();
+  expect(await page.evaluate(() => [document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations === Infinity).length, getComputedStyle(document.querySelector('nav')!).backdropFilter])).toEqual([0, 'none']);
+  await visit(page, '/world');
+  await expect(page.getByRole('region', { name: 'Countries' })).toBeVisible();
+  await expect(page.locator('[data-crossing]')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Fly there' }).click();
+  await expect(page.locator('[data-crossing]')).toHaveCount(1);
+});

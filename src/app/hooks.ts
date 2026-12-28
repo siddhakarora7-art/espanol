@@ -7,6 +7,7 @@ import { audio } from '../services/audio.ts';
 import { db } from '../services/db.ts';
 import { install } from '../services/install.ts';
 import { countRecordings, download, offline, phasesAhead } from '../services/offline.ts';
+import { pace } from '../services/pace.ts';
 import { preferences } from '../services/preferences.ts';
 import { addTime } from '../services/record.ts';
 import { speech } from '../services/speech.ts';
@@ -40,11 +41,13 @@ export function useAutoDownload() {
   }, [wanted, day]);
 }
 
-/** True when the device or the app's own setting asks for no movement. */
+/** True when the device or the app's own setting asks for no movement, or the device can't keep up with it. */
 export function useStillness() {
   const device = useReducedMotion();
-  return usePreferences().motion === 'reduce' || device === true;
+  const calm = useCalm();
+  return usePreferences().motion === 'reduce' || device === true || calm;
 }
+export const useCalm = () => useSyncExternalStore(pace.subscribe, pace.calm);
 
 const NOTHING: LessonProgress[] = [];
 

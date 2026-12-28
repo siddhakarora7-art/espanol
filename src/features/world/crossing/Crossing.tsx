@@ -8,7 +8,7 @@ import { cross, type Crossing as Flight } from './scene.ts';
 import type { CrossingStop } from './stops.ts';
 
 /** The flight itself, drawn over the sky that is already there. Scrolling moves it. */
-export default function Crossing({ stops, reached, onFail }: { stops: readonly CrossingStop[]; reached: (day: number) => boolean; onFail: () => void }) {
+export default function Crossing({ stops, reached, onFail, onSlow }: { stops: readonly CrossingStop[]; reached: (day: number) => boolean; onFail: () => void; onSlow: () => void }) {
   const holder = useRef<HTMLDivElement>(null);
   const flight = useRef<Flight>(undefined);
   const [front, setFront] = useState(-1);
@@ -29,7 +29,7 @@ export default function Crossing({ stops, reached, onFail }: { stops: readonly C
     const size = new ResizeObserver(() => flight.current?.resize());
     const lost = (e: Event) => { e.preventDefault(); if (live) onFail(); };
     canvas.addEventListener('webglcontextlost', lost);
-    cross(canvas, stops, map.countries as unknown as Record<string, { alone: string }>, (i) => { if (live) setFront(i); }).then((made) => {
+    cross(canvas, stops, map.countries as unknown as Record<string, { alone: string }>, (i) => { if (live) setFront(i); }, () => { if (live) onSlow(); }).then((made) => {
       if (!live) { made.dispose(); return; }
       flight.current = made;
       follow();

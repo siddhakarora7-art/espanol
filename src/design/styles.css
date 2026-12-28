@@ -220,8 +220,15 @@
     animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important;
   }
 }
-[data-motion='reduce'] {
+[data-motion='reduce'], [data-pace='calm'] {
   &, & *, & *::before, & *::after, &::view-transition-group(*), &::view-transition-old(*), &::view-transition-new(*) {
     animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; scroll-behavior: auto !important;
   }
+}
+
+/* On a device that can't keep up, glass is only tinted. Blurring what's behind it is the costliest thing on the page. */
+[data-pace='calm'] {
+  & .glass { background: rgb(40 48 104 / 0.5); backdrop-filter: none; }
+  & .glass-deep { background: rgb(24 28 66 / 0.84); backdrop-filter: none; }
+  & .glass-sheet { background: color-mix(in srgb, var(--ground) 96%, var(--ink)); backdrop-filter: none; }
 }

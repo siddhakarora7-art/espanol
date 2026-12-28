@@ -1,12 +1,14 @@
 import { motion, useScroll, useTransform } from 'motion/react-sync';
 import { Component, lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { useCourse, useStillness } from '../../app/hooks.ts';
+import { useCalm, useCourse, useStillness } from '../../app/hooks.ts';
 import { useJourney } from '../../app/world.ts';
 import { phaseOf } from '../../content/phases.ts';
+import { Button } from '../../design/controls.tsx';
 import { Focus, Sheet, Sky, Words } from '../../design/Sky.tsx';
 import { Es, fit, PageHeading } from '../../design/Text.tsx';
 import { COURSE_DAYS } from '../../engine/course.ts';
+import { pace } from '../../services/pace.ts';
 import { stopsOf } from './crossing/stops.ts';
 import { outline, state, WorldMap, type Stop } from './WorldMap.tsx';
 
@@ -43,8 +45,11 @@ export function World() {
   const { done, next, reached } = useCourse();
   const found = useJourney();
   const still = useStillness();
+  const calm = useCalm();
   const [failed, setFailed] = useState(false);
-  const flies = !still && !failed;
+  /** You asked for the flight even though this device draws it slowly. */
+  const [anyway, setAnyway] = useState(false);
+  const flies = (!still || (calm && anyway)) && !failed;
   const phase = phaseOf(next ?? COURSE_DAYS);
   const windows = useMemo(() => (found ? stopsOf(found.world) : []), [found?.world]);
   const title = (
@@ -55,7 +60,8 @@ export function World() {
       </div>
       <p className="focus-in mt-6 max-w-xl text-lead [text-shadow:0_1px_16px_rgb(8_18_48/.6)]" style={{ animationDelay: '460ms' }}>One language, spoken a little differently in each. Fly from Mexico City to Madrid, and go in wherever you like.</p>
       <div className="focus-in mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: '580ms' }}>
-        <a href="#map" onClick={(e) => { e.preventDefault(); document.getElementById('map')?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); }} className="glass-deep springy inline-flex min-h-12 items-center rounded-full px-6 font-semibold text-[#fff]">Skip to the map</a>
+        <a href="#map" onClick={(e) => { e.preventDefault(); document.getElementById('map')?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); }} className="glass-deep springy inline-flex min-h-12 items-center rounded-full px-6 font-semibold text-[#fff]">{flies ? 'Skip to the map' : 'See the map'}</a>
+        {calm && !anyway && !failed && <Button look="glass" onClick={() => setAnyway(true)}>Fly there</Button>}
       </div>
     </div>
   );
@@ -68,7 +74,7 @@ export function World() {
         <div data-crossing style={{ height: `${windows.length * 78 + 140}svh` }}>
           <div data-field data-sky={windows[0]!.phase} className="sticky top-0 h-dvh overflow-hidden" style={{ viewTransitionName: 'field' }}>
             <img src={`${import.meta.env.BASE_URL}skies/sky-${windows[0]!.phase}.webp`} alt="" className="absolute inset-0 size-full object-cover" />
-            <Grounded onFail={() => setFailed(true)}><Suspense fallback={null}><Flight stops={windows} reached={reached} onFail={() => setFailed(true)} /></Suspense></Grounded>
+            <Grounded onFail={() => setFailed(true)}><Suspense fallback={null}><Flight stops={windows} reached={reached} onFail={() => setFailed(true)} onSlow={() => { if (!anyway) pace.tooSlow(); }} /></Suspense></Grounded>
             <Leaving>{title}</Leaving>
           </div>
         </div>

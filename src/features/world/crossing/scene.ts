@@ -70,7 +70,7 @@ export const settle = (x: number) => Math.floor(x) + smooth(0.22, 0.78, x - Math
 export interface Crossing { resize: () => void; /** 0 at the top of the section, 1 at the end. */ scroll: (at: number) => void; hit: (x: number, y: number) => number | undefined; run: (on: boolean) => void; dispose: () => void }
 
 /** Flies past the windows. Resolves when there is something to see. */
-export async function cross(canvas: HTMLCanvasElement, stops: readonly CrossingStop[], outlines: Record<string, { alone: string }>, onFront: (index: number) => void): Promise<Crossing> {
+export async function cross(canvas: HTMLCanvasElement, stops: readonly CrossingStop[], outlines: Record<string, { alone: string }>, onFront: (index: number) => void, onSlow: () => void): Promise<Crossing> {
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
   renderer.autoClear = false;
   const small = innerWidth < 768;
@@ -137,6 +137,8 @@ export async function cross(canvas: HTMLCanvasElement, stops: readonly CrossingS
   inside.renderOrder = -1;
   glass.add(inside, column);
 
+  /** How long recent frames took. A flight that stutters is worse than none. */
+  const gaps: number[] = [];
   let wanted = 0, at = 0, on = false, frame = 0, last = 0, front = -1, narrow = small;
   const pointer = new Vector2(), eased = new Vector2();
   const move = (e: PointerEvent) => { if (e.pointerType === 'mouse') pointer.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); };
@@ -185,6 +187,7 @@ export async function cross(canvas: HTMLCanvasElement, stops: readonly CrossingS
   }
   function tick(ms: number) {
     frame = on ? requestAnimationFrame(tick) : 0;
+    if (gaps.length < 40) { gaps.push(ms - last); if (gaps.length === 40 && [...gaps].sort((a, b) => a - b)[20]! > 45) onSlow(); }
     const delta = Math.min((ms - last) / 1000, 0.05);
     last = ms;
     at = MathUtils.damp(at, wanted, 7, delta);

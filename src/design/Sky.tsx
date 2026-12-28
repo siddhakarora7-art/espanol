@@ -63,7 +63,8 @@ export function Sky({ phase, children, className = '', clouds = false, held = fa
         )}
         {clouds && <motion.div className={`absolute -inset-x-[8%] -bottom-[20vh] ${climb ? 'part' : ''}`} style={y(near)}><img src={picture(`bank-${phase}`)} alt="" className="h-[52vh] w-full object-cover object-top [animation:cloud-drift_58s_ease-in-out_infinite_alternate]" /></motion.div>}
       </div>
-      {held && !still ? <motion.div className="h-full pt-[env(safe-area-inset-top)]" style={{ y: lift, opacity: fade, filter: blur }}>{children}</motion.div> : <div className="h-full pt-[env(safe-area-inset-top)]">{children}</div>}
+      {/* Always the same element, so nothing inside starts again if the device turns out to need the calmer version. */}
+      <motion.div className="h-full pt-[env(safe-area-inset-top)]" style={held && !still ? { y: lift, opacity: fade, filter: blur } : { y: 0, opacity: 1, filter: 'none' }}>{children}</motion.div>
     </div>
   );
 }
@@ -75,11 +76,12 @@ export const Sheet = ({ children, className = '' }: { children: ReactNode; class
 
 /** Comes into focus the first time you reach it. */
 export function Focus({ children, className = '', wait = 0 }: { children: ReactNode; className?: string; wait?: number }) {
-  if (useStillness()) return <div className={className}>{children}</div>;
+  const still = useStillness();
+  const seen = { opacity: 1, y: 0, filter: 'blur(0px)' };
   return (
     <motion.div
-      className={className} initial={{ opacity: 0, y: 34, filter: 'blur(14px)' }} whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-      viewport={{ once: true, margin: '0px 0px -7% 0px' }} transition={{ duration: 0.95, delay: wait, ease: [0.2, 0.95, 0.3, 1] }}
+      className={className} initial={still ? false : { opacity: 0, y: 34, filter: 'blur(14px)' }} {...(still ? { animate: seen } : { whileInView: seen })}
+      viewport={{ once: true, margin: '0px 0px -7% 0px' }} transition={still ? { duration: 0 } : { duration: 0.95, delay: wait, ease: [0.2, 0.95, 0.3, 1] }}
     >{children}</motion.div>
   );
 }

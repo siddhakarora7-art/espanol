@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 
 /** Rounds up to a number that reads well on an axis, and splits evenly in two. */
 export function niceTop(max: number): number {
@@ -15,6 +15,8 @@ function Plot({ label, dates, xs, top, unit, columns, children, wide }: {
   columns: { name: string; values: number[]; key: string }[]; children: (at: number | undefined) => ReactNode; wide: boolean;
 }) {
   const [at, setAt] = useState<number>();
+  /** The arrow keys chose what is shown, so a resting mouse has no say in it. */
+  const byKey = useRef(false);
   const nearest = (x: number) => xs.reduce((best, p, i) => (Math.abs(p - x) < Math.abs(xs[best]! - x) ? i : best), 0);
   const x = at === undefined ? 0 : xs[at]!;
   return (
@@ -25,14 +27,15 @@ function Plot({ label, dates, xs, top, unit, columns, children, wide }: {
         </div>
         <div
           role="group" tabIndex={0} aria-label={`${label}. Use the arrow keys to read each date.`} className="relative h-52 touch-pan-y"
-          onPointerMove={(e) => { const box = e.currentTarget.getBoundingClientRect(); setAt(nearest((e.clientX - box.left) / box.width)); }}
+          onPointerMove={(e) => { if (byKey.current && !e.movementX && !e.movementY) return; byKey.current = false; const box = e.currentTarget.getBoundingClientRect(); setAt(nearest((e.clientX - box.left) / box.width)); }}
           // Scrolling can slide the chart out from under a resting mouse. That must not wipe what the keyboard is showing.
-          onPointerLeave={(e) => { if (!e.currentTarget.matches(':focus-visible')) setAt(undefined); }} onBlur={() => setAt(undefined)} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) setAt(dates.length - 1); }}
+          onPointerLeave={() => { if (!byKey.current) setAt(undefined); }} onBlur={() => { byKey.current = false; setAt(undefined); }} onFocus={(e) => { if (e.currentTarget.matches(':focus-visible')) { byKey.current = true; setAt(dates.length - 1); } }}
           onKeyDown={(e) => {
             const last = dates.length - 1, now = at ?? last + 1;
             const to = { ArrowRight: now + 1, ArrowLeft: now - 1, Home: 0, End: last }[e.key];
             if (to === undefined) return;
             e.preventDefault();
+            byKey.current = true;
             setAt(Math.min(last, Math.max(0, to)));
           }}
         >
