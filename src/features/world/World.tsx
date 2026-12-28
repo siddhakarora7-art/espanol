@@ -1,31 +1,81 @@
-import type { ReactNode } from 'react';
+import { motion, useScroll, useTransform } from 'motion/react-sync';
+import { Component, lazy, Suspense, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router';
-import { useCourse } from '../../app/hooks.ts';
+import { useCourse, useStillness } from '../../app/hooks.ts';
 import { useJourney } from '../../app/world.ts';
 import { phaseOf } from '../../content/phases.ts';
-import { Es, PageHeading } from '../../design/Text.tsx';
+import { Focus, Sheet, Sky, Words } from '../../design/Sky.tsx';
+import { Es, fit, PageHeading } from '../../design/Text.tsx';
 import { COURSE_DAYS } from '../../engine/course.ts';
+import { stopsOf } from './crossing/stops.ts';
 import { state, WorldMap, type Stop } from './WorldMap.tsx';
 
 const Section = ({ id, title, intro, children }: { id: string; title: string; intro: string; children: ReactNode }) => (
-  <section aria-labelledby={id} className="column safe-x pt-14">
-    <h2 id={id} className="text-title wide font-semibold">{title}</h2>
-    <p className="mt-2 mb-6 max-w-prose text-soft">{intro}</p>
-    {children}
+  <section aria-labelledby={id} className="column safe-x pt-20">
+    <Focus>
+      <h2 id={id} className="text-head font-bold tracking-[-0.045em]">{title}</h2>
+      <p className="mt-2 mb-7 max-w-prose text-lead text-soft">{intro}</p>
+      {children}
+    </Focus>
   </section>
 );
 
+/** The title drifts up and out of focus as the letters rise. */
+function Leaving({ children }: { children: ReactNode }) {
+  const { scrollY } = useScroll();
+  const opacity = useTransform(scrollY, [40, 420], [1, 0]), y = useTransform(scrollY, [0, 420], [0, -110]), filter = useTransform(scrollY, [40, 420], ['blur(0px)', 'blur(18px)']);
+  const pointerEvents = useTransform(scrollY, (v) => (v > 300 ? 'none' : 'auto'));
+  const visibility = useTransform(scrollY, (v) => (v > 430 ? 'hidden' : 'visible'));
+  return <motion.div className="absolute inset-0 z-[2]" style={{ opacity, y, filter, pointerEvents, visibility }}>{children}</motion.div>;
+}
+
+const Flight = lazy(() => import('./crossing/Crossing.tsx'));
+
+/** If the flight can't be drawn, the sky and everything below it are still there. */
+class Grounded extends Component<{ children: ReactNode; onFail: () => void }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  override componentDidCatch() { this.props.onFail(); }
+  override render() { return this.state.failed ? null : this.props.children; }
+}
+
 export function World() {
-  const { done, reached } = useCourse();
+  const { done, next, reached } = useCourse();
   const found = useJourney();
-  if (!found) return <div className="column safe-x pt-12"><PageHeading title="World" className="text-head wide font-bold">World</PageHeading><p className="mt-4 text-soft">Unfolding the map</p></div>;
+  const still = useStillness();
+  const [failed, setFailed] = useState(false);
+  const flies = !still && !failed;
+  const phase = phaseOf(next ?? COURSE_DAYS);
+  const windows = useMemo(() => (found ? stopsOf(found.world) : []), [found?.world]);
+  const title = (
+    <div className={`safe-x flex h-full flex-col bg-[radial-gradient(58%_46%_at_50%_46%,rgb(10_20_64/.5),transparent)] items-center justify-center text-center ${flies ? 'pb-[14svh]' : 'py-28'}`}>
+      <div className="@container w-full max-w-6xl" style={fit('Veintiún lugares')}>
+        <p className="voices voice-en"><Words text="Twenty-one places." /></p>
+        <PageHeading title="World" className="voices"><span className="sr-only">World. </span><span lang="es" className="voice-es focus-in inline-block" style={{ animationDelay: '260ms' }}>Una lengua.</span></PageHeading>
+      </div>
+      <p className="focus-in mt-6 max-w-xl text-lead [text-shadow:0_1px_16px_rgb(8_18_48/.6)]" style={{ animationDelay: '460ms' }}>One language, spoken a little differently in each. Fly from Mexico City to Madrid, and go in wherever you like.</p>
+      <div className="focus-in mt-8 flex flex-wrap justify-center gap-3" style={{ animationDelay: '580ms' }}>
+        <a href="#map" onClick={(e) => { e.preventDefault(); document.getElementById('map')?.scrollIntoView({ behavior: still ? 'auto' : 'smooth' }); }} className="glass-deep springy inline-flex min-h-12 items-center rounded-full px-6 font-semibold text-[#fff]">Skip to the map</a>
+      </div>
+    </div>
+  );
+  if (!found) return <Sky phase={phase} clouds className="h-dvh">{title}</Sky>;
   const { world, journey } = found;
   const stops: Stop[] = world.countries.map((country) => ({ country, open: reached(country.day), right: journey.explored.get(country.id) ?? 0 }));
   return (
-    <div className="pb-16">
-      <div className="column safe-x pt-12">
-        <PageHeading title="World" className="text-head wide font-bold">World</PageHeading>
-        <p className="mt-3 max-w-prose text-lead">Twenty-one places speak the language you’re learning, each in its own way. Pick one to hear how.</p>
+    <div>
+      {flies ? (
+        <div data-crossing style={{ height: `${windows.length * 78 + 140}svh` }}>
+          <div data-field data-sky={windows[0]!.phase} className="sticky top-0 h-dvh overflow-hidden" style={{ viewTransitionName: 'field' }}>
+            <img src={`${import.meta.env.BASE_URL}skies/sky-${windows[0]!.phase}.webp`} alt="" className="absolute inset-0 size-full object-cover" />
+            <Grounded onFail={() => setFailed(true)}><Suspense fallback={null}><Flight stops={windows} reached={reached} onFail={() => setFailed(true)} /></Suspense></Grounded>
+            <Leaving>{title}</Leaving>
+          </div>
+        </div>
+      ) : <Sky phase={phase} clouds className="min-h-[70dvh]">{title}</Sky>}
+      <Sheet className="pt-4 pb-32 md:pb-20">
+      <div id="map" className="column safe-x scroll-mt-20 pt-12">
+        <h2 className="text-head font-bold tracking-[-0.045em]">The whole map</h2>
         <p className="mt-2 max-w-prose text-soft">The line across the Atlantic is your {COURSE_DAYS} days. {done.size ? `${done.size} ${done.size === 1 ? 'is' : 'are'} done.` : 'It fills in as you finish them.'}</p>
       </div>
       <div className="mt-4"><WorldMap stops={stops} done={done} /></div>
@@ -79,6 +129,7 @@ export function World() {
       <Section id="cards" title="Word cards" intro="Every word you still know after a week becomes yours to keep.">
         <Link to="/world/cards" viewTransition className="inline-flex min-h-11 items-center text-lead underline decoration-line underline-offset-6 hover:decoration-ink">{journey.collected.size} collected. See your cards</Link>
       </Section>
+      </Sheet>
     </div>
   );
 }

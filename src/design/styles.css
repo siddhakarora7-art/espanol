@@ -9,6 +9,10 @@
   src: url('@fontsource-variable/alegreya/files/alegreya-latin-wght-normal.woff2') format('woff2');
 }
 @font-face {
+  font-family: 'Alegreya'; font-style: italic; font-weight: 400 900; font-display: swap;
+  src: url('@fontsource-variable/alegreya/files/alegreya-latin-wght-italic.woff2') format('woff2');
+}
+@font-face {
   font-family: 'Gentium Plus'; font-display: swap;
   src: url('@fontsource/gentium-plus/files/gentium-plus-latin-400-normal.woff2') format('woff2');
   unicode-range: U+0-FF;
@@ -57,7 +61,13 @@
   --text-head--line-height: 1.05;
 
   --radius-*: initial;
-  --radius-control: 4px;
+  --radius-control: 14px;
+  --radius-card: 26px;
+  --radius-sheet: 34px;
+
+  /* Things you press spring. Things that arrive glide. */
+  --ease-spring: cubic-bezier(0.32, 1.36, 0.5, 1);
+  --ease-glide: cubic-bezier(0.2, 0.95, 0.3, 1);
 }
 
 /* tokens:start (read by tests/app/contrast.test.ts) */
@@ -102,7 +112,7 @@
 }
 
 @utility es { font-family: var(--font-es); font-size: 1.12em; }
-@utility wide { font-stretch: 112%; }
+@utility wide { letter-spacing: -0.035em; }
 /* Clear of the notch and the home indicator. */
 @utility safe-x { padding-left: max(1.25rem, env(safe-area-inset-left)); padding-right: max(1.25rem, env(safe-area-inset-right)); }
 @utility column { width: 100%; max-width: 68rem; margin-inline: auto; }
@@ -113,6 +123,51 @@
   font-family: var(--font-es); font-weight: 800; line-height: 0.98; letter-spacing: -0.015em;
   font-size: clamp(2.25rem, calc(100cqw / (var(--fit) * 0.54)), var(--tallest, min(10.5rem, 20svh)));
 }
+
+/* One idea in two voices, as large as the space allows: English set tight and bold, Spanish in italics. */
+@utility voices {
+  font-size: clamp(2.6rem, min(9.2cqw, 15.5svh, calc(100cqw / (var(--fit) * 0.5))), 7rem); line-height: 0.96; text-wrap: balance;
+}
+@utility voice-en { font-family: var(--font-en); font-weight: 700; letter-spacing: -0.05em; }
+@utility voice-es { font-family: var(--font-es); font-style: italic; font-weight: 420; letter-spacing: -0.028em; font-size: 1.1em; line-height: 0.92; }
+
+/* Glass over a sky: it bends the light behind it and catches some on its edge. */
+@utility glass {
+  background: rgb(255 255 255 / 0.15); border: 1px solid rgb(255 255 255 / 0.34);
+  backdrop-filter: blur(20px) saturate(1.7);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.6), inset 0 -1px 0 rgb(255 255 255 / 0.16), 0 14px 34px -14px rgb(12 24 60 / 0.5);
+}
+/* The same glass, smoked, where small words lie over bright cloud. */
+@utility glass-deep {
+  background: rgb(18 22 56 / 0.44); border: 1px solid rgb(255 255 255 / 0.3);
+  backdrop-filter: blur(22px) saturate(1.7);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), inset 0 -1px 0 rgb(255 255 255 / 0.12), 0 14px 34px -14px rgb(12 24 60 / 0.5);
+}
+@utility glass-sheet {
+  background: color-mix(in srgb, var(--ground) 72%, transparent); border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  backdrop-filter: blur(22px) saturate(1.8);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.22), 0 14px 34px -14px rgb(0 0 0 / 0.35);
+}
+@utility springy {
+  transition: transform 460ms var(--ease-spring), background-color 220ms, color 220ms, opacity 220ms, box-shadow 300ms;
+  &:hover { transform: scale(1.025); }
+  &:active { transform: scale(0.965); transition-duration: 120ms; }
+}
+
+/* A sky is always a dark enough place for white words. Until its picture arrives, its colours are already there. */
+[data-sky] { --on-field: #ffffff; --on-field-soft: rgb(255 255 255 / 0.9); color: #ffffff; }
+[data-sky='1'] { background: linear-gradient(#1c4198, #6794d8 38%, #e3bba0 58%, #b9a0b0); }
+[data-sky='2'] { background: linear-gradient(#444f9c, #a48bb8 36%, #eba571 58%, #c98f7c); }
+[data-sky='3'] { background: linear-gradient(#1e62c6, #6daaea 40%, #e8d9b8 58%, #dfe6ec); }
+[data-sky='4'] { background: linear-gradient(#45408f, #9a68b4 38%, #e8897f 58%, #c97a9c); }
+[data-sky='5'] { background: linear-gradient(#0a3444, #1f7680 38%, #e5c39a 58%, #7f9c93); }
+[data-sky='6'] { background: linear-gradient(#070e22, #1a2a52 38%, #7185ae 58%, #6478a8); }
+@keyframes sky-drift { from { transform: scale(1.06) translate3d(-1.1%, 0, 0); } to { transform: scale(1.1) translate3d(1.3%, -0.6%, 0); } }
+@keyframes cloud-drift { from { transform: translate3d(-3vw, 0, 0); } to { transform: translate3d(5vw, -1.2vh, 0); } }
+@keyframes cloud-drift-back { from { transform: translate3d(4vw, 0, 0) scaleX(-1); } to { transform: translate3d(-4vw, 1vh, 0) scaleX(-1); } }
+/* Words come into focus, one after another. */
+@keyframes focus-in { from { opacity: 0; filter: blur(22px); transform: translateY(0.24em) scale(1.02); } }
+@utility focus-in { animation: focus-in 1.1s var(--ease-glide) backwards; }
 
 /* Each step of a lesson arrives gently. Opacity only: a transform would unpin the action bar. */
 @keyframes arrive { from { opacity: 0.2; } }

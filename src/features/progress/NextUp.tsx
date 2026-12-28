@@ -21,10 +21,10 @@ export function NextUp({ recommended, next }: { recommended: Recommendation; nex
   if (recommended.do === 'start' || recommended.do === 'nothing' || (recommended.do === 'continue' && recommended.day === next)) return null;
   const { why, to, action } = advice(recommended);
   return (
-    <section aria-label="Before you go on" className="border-b border-line bg-raised">
-      <div className="column safe-x flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-5">
+    <section aria-label="Before you go on" className="column safe-x pt-8">
+      <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4 rounded-card bg-raised px-6 py-5">
         <p className="max-w-prose">{why}</p>
-        {to && <ButtonLink to={to} look="quiet">{action}</ButtonLink>}
+        {to && <ButtonLink to={to} look="main">{action}</ButtonLink>}
       </div>
     </section>
   );

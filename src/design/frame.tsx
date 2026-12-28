@@ -13,7 +13,9 @@ export function Frame({ phase, leaveTo, leave, progress, label, children, wide =
   const parts = Array.from({ length: progress?.parts ?? 0 }, (_, i) => i);
   return (
     <div data-phase={phase} className="flex min-h-dvh flex-col">
-      <header className="bg-field pt-[env(safe-area-inset-top)] text-on-field" style={{ viewTransitionName: 'field' }}>
+      <header data-sky={phase} className="relative isolate overflow-hidden pt-[env(safe-area-inset-top)] text-on-field" style={{ viewTransitionName: 'field' }}>
+        <img src={`${import.meta.env.BASE_URL}skies/sky-${phase}.webp`} alt="" className="absolute inset-0 -z-10 size-full object-cover object-[50%_32%]" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[rgb(8_18_48/.34)]" />
         <div className={`mx-auto flex min-h-14 w-full items-center gap-4 safe-x ${wide ? 'max-w-6xl' : 'max-w-3xl'}`}>
           <Link to={leaveTo} viewTransition className="-ml-2 inline-flex min-h-11 items-center px-2 font-semibold underline-offset-4 hover:underline">{leave}</Link>
           <p className="ml-auto text-on-field-soft">{label}</p>

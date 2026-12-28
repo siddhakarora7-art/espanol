@@ -4,7 +4,7 @@ import { hourOf } from './outline.ts';
 
 export const Objectives = ({ plan }: { plan: SyllabusDay }) => (
   <section aria-labelledby="objectives">
-    <h2 id="objectives" className="text-title wide font-semibold">By the end you can</h2>
+    <h2 id="objectives" className="text-head font-bold tracking-[-0.045em]">By the end you can</h2>
     <ul className="mt-5 space-y-3 text-lead">
       {plan.objectives.map((o) => <li key={o.text}>{o.text}</li>)}
     </ul>
@@ -14,7 +14,7 @@ export const Objectives = ({ plan }: { plan: SyllabusDay }) => (
 /** The six blocks in order. The left column is the running time, so the order means something. `open` makes each block a way in. */
 export const Hour = ({ plan, open = false }: { plan: SyllabusDay; open?: boolean }) => (
   <section aria-labelledby="hour">
-    <h2 id="hour" className="text-title wide font-semibold">The hour, ten minutes each</h2>
+    <h2 id="hour" className="text-head font-bold tracking-[-0.045em]">The hour, ten minutes each</h2>
     <ol className="mt-5 border-t border-line">
       {hourOf(plan).map((block) => (
         <li key={block.skill} className="grid grid-cols-[6.5rem_1fr] gap-x-4 border-b border-line py-3">

@@ -32,7 +32,7 @@ export function CountryPage() {
   return (
     <div data-phase={phaseOf(c.day)} key={c.id}>
       <Field phase={phaseOf(c.day)}>
-        <div className="column safe-x @container grid items-end gap-x-10 pt-6 pb-10 md:grid-cols-[1fr_minmax(0,24rem)] md:pb-12">
+        <div className="column safe-x @container grid items-end gap-x-10 pt-8 pb-10 md:grid-cols-[1fr_minmax(0,24rem)] md:pb-12 md:pt-24">
           <div className="min-w-0 max-md:order-2">
             <Link to="/world" viewTransition className="-ml-1 inline-flex min-h-11 items-center px-1 text-on-field-soft underline-offset-4 hover:underline">Back to the map</Link>
             <PageHeading title={c.name.en} lang="es" className="headline text-balance [--tallest:min(7.5rem,16svh)]" style={fit(c.name.es)}>{c.name.es}</PageHeading>

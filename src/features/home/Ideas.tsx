@@ -33,19 +33,19 @@ export function Ideas({ summary }: { summary: Summary }) {
   const list = ids.flatMap((id) => found.world.describeMission(id, found.life, found.life.progress, now) ?? []);
   if (!list.length) return null;
   return (
-    <section aria-labelledby="ideas" className="column safe-x grid gap-x-16 gap-y-4 border-b border-line pt-10 pb-8 lg:grid-cols-[5fr_6fr]">
+    <section aria-labelledby="ideas" className="column safe-x grid gap-x-16 gap-y-5 pt-16 lg:grid-cols-[5fr_6fr]">
       <div>
-        <h2 id="ideas" className="text-title wide font-semibold">Ideas for today</h2>
+        <h2 id="ideas" className="text-head font-bold tracking-[-0.045em]">Ideas for today</h2>
         <p className="mt-2 max-w-prose text-soft">Chosen from what you need most. Do any of them, or none: tomorrow there’ll be others.</p>
       </div>
-      <ul className="border-t border-line">
+      <ul className="overflow-hidden rounded-card bg-raised px-5 sm:px-6">
         {list.map((m) => {
           const done = m.have >= m.of;
           return (
-            <li key={m.id} className="border-b border-line">
-              <Link to={m.to} viewTransition className="flex min-h-14 items-center gap-4 py-2 hover:bg-raised">
-                <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-[2px] ${done ? 'bg-accent text-ground' : 'border-2 border-soft'}`}>{done && <Icon name="done" className="size-5" />}</span>
-                <span className="flex-1 underline decoration-line underline-offset-4">{m.text}</span>
+            <li key={m.id} className="border-b border-line/60 last:border-b-0">
+              <Link to={m.to} viewTransition className="group flex min-h-16 items-center gap-4 py-2">
+                <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-full ${done ? 'bg-accent text-ground' : 'border-2 border-soft'}`}>{done && <Icon name="done" className="size-5" />}</span>
+                <span className="flex-1 font-semibold transition-transform duration-300 ease-(--ease-glide) group-hover:translate-x-1">{m.text}</span>
                 <span className="shrink-0 text-soft tabular-nums">{done ? 'Done' : m.of > 1 ? `${m.have} of ${m.of}` : ''}</span>
               </Link>
             </li>

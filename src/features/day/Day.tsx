@@ -31,7 +31,7 @@ export function Day() {
   return (
     <div data-phase={phase.phase}>
       <Field phase={phase.phase}>
-        <div className="column safe-x @container pt-8 pb-10 md:pt-10 md:pb-12">
+        <div className="column safe-x @container pt-8 pb-10  md:pb-12 md:pt-24">
           <div className="max-w-sm" style={{ viewTransitionName: 'tilde' }}>
             <Tilde days={daysOfPhase(phase.phase)} done={done} current={day} />
           </div>

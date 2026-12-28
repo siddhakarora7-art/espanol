@@ -4,14 +4,16 @@ import { usePlayback, usePreferences } from '../app/hooks.ts';
 import { audio } from '../services/audio.ts';
 import { Icon } from './Icon.tsx';
 
-const SHAPE = 'inline-flex min-h-12 items-center justify-center gap-2.5 rounded-control px-5 py-2.5 text-body font-semibold transition-[opacity,background-color,transform] active:translate-y-px disabled:opacity-60';
+const SHAPE = 'inline-flex min-h-12 items-center justify-center gap-2.5 springy rounded-full px-6 py-2.5 text-body font-semibold disabled:pointer-events-none disabled:opacity-55';
 const LOOKS = {
-  /** The main action on a pigment field. */
-  field: 'bg-on-field text-field hover:opacity-90',
+  /** The main action on a sky. */
+  field: 'bg-[#fff] text-[#0c0d10] shadow-[0_12px_30px_-12px_rgb(10_20_50/.55)]',
+  /** Any other action on a sky. */
+  glass: 'glass-deep text-[#fff]',
   /** The main action on the page. */
-  main: 'bg-accent text-ground hover:opacity-90',
+  main: 'bg-ink text-ground shadow-[0_12px_26px_-14px_rgb(0_0_0/.6)]',
   /** Everything else. */
-  quiet: 'border border-soft text-ink hover:bg-raised',
+  quiet: 'bg-ink/9 text-ink hover:bg-ink/14',
 };
 
 export const Button = ({ look = 'main', className = '', ...rest }: ButtonHTMLAttributes<HTMLButtonElement> & { look?: keyof typeof LOOKS }) => (
@@ -38,7 +40,7 @@ export function PlayButton({ src, text, size = 'size-11', hidden = false, slow =
     <span className="inline-flex flex-col">
       <button
         type="button" onClick={() => (playing ? audio.stop() : void audio.play(src, speed, { say: text }))}
-        className={`grid ${size} shrink-0 place-items-center rounded-control border transition-colors ${playing ? 'border-accent bg-accent text-ground' : 'border-soft text-ink hover:bg-raised'}`}
+        className={`grid ${size} shrink-0 place-items-center rounded-full springy ${playing ? 'bg-accent text-ground' : 'bg-ink/9 text-ink hover:bg-ink/14'}`}
       >
         {slow && !playing ? <span aria-hidden="true" className="text-small">Slow</span> : <Icon name={playing ? 'stop' : 'play'} className="size-5" />}
         <span className="sr-only">{playing ? 'Stop' : 'Play'} {hidden ? 'the recording' : <span lang="es">{text}</span>}{slow && ' slowly'}</span>
@@ -57,9 +59,9 @@ export function Choice<T extends string | number>({ legend, hint, name, options,
     <fieldset>
       <legend className="font-semibold">{legend}</legend>
       {hint && <p className="text-small text-soft">{hint}</p>}
-      <div className="mt-3 inline-flex max-w-full flex-wrap rounded-control border border-soft">
+      <div className="mt-3 inline-flex max-w-full flex-wrap rounded-[1.6rem] bg-ink/8 p-1">
         {options.map((option) => (
-          <label key={option.value} className="relative cursor-pointer first:rounded-l-control last:rounded-r-control has-checked:bg-accent has-checked:font-semibold has-checked:text-ground has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
+          <label key={option.value} className="relative cursor-pointer rounded-full transition-colors duration-200 has-checked:bg-ink has-checked:font-semibold has-checked:text-ground has-checked:shadow-[0_6px_16px_-8px_rgb(0_0_0/.6)] has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink">
             <input
               type="radio" name={name} value={option.value} checked={option.value === value}
               onChange={() => onChange(option.value)} className="absolute inset-0 size-full cursor-pointer opacity-0"
