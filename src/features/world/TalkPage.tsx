@@ -5,7 +5,7 @@ import { useJourney, useWorld } from '../../app/world.ts';
 import { NotFound } from '../../app/Problems.tsx';
 import { phaseOf, WORLD } from '../../content/phases.ts';
 import { Button, ButtonLink, PlayButton } from '../../design/controls.tsx';
-import { Actions, Frame, StepTitle } from '../../design/frame.tsx';
+import { Actions, Frame, Opening, StepTitle } from '../../design/frame.tsx';
 import { TapText } from '../../design/TapText.tsx';
 import { Es } from '../../design/Text.tsx';
 import { audio, clipUrl } from '../../services/audio.ts';
@@ -56,9 +56,11 @@ export function TalkPage() {
 function Before({ talk: t, begin }: { talk: Talk; begin: () => void }) {
   return (
     <>
-      <StepTitle lang="es" className="font-es text-head font-extrabold">{t.title.es}</StepTitle>
-      <p className="mt-2 text-title">{t.title.en}</p>
-      <p className="mt-6 max-w-prose text-lead">{t.setting}</p>
+      <Opening>
+        <p className="h-big text-[clamp(2.2rem,1.5rem+3.6vw,4rem)]!">{t.title.en}</p>
+        <StepTitle lang="es" className="voice-es mt-1 text-[clamp(2.3rem,1.6rem+3.8vw,4.3rem)]! outline-none">{t.title.es}</StepTitle>
+      </Opening>
+      <p className="max-w-prose text-lead">{t.setting}</p>
       <p className="mt-3 max-w-prose text-lead">{t.goal}</p>
       <div className="mt-10">
         <Early key={t.id} day={t.day} what="This conversation">
@@ -126,7 +128,7 @@ function Play({ talk, again }: { talk: Talk; again: () => void }) {
           const me = s.who === YOU;
           const key = String(i);
           return (
-            <li key={i} className={`arrive grid scroll-mt-6 grid-cols-[2.75rem_1fr] gap-x-4 py-3 sm:grid-cols-[7rem_2.75rem_1fr] ${me ? 'my-2 border-l-4 border-accent pl-4' : ''}`}>
+            <li key={i} className={`arrive grid scroll-mt-6 grid-cols-[2.75rem_1fr] gap-x-4 py-3 sm:grid-cols-[7rem_2.75rem_1fr] ${me ? 'my-2 note' : ''}`}>
               <p className={`col-start-2 text-small sm:col-start-1 sm:self-center sm:text-body ${me ? 'font-semibold text-accent' : 'text-soft'}`}>{s.who}</p>
               <div className="col-start-1 row-start-2 sm:col-start-2 sm:row-start-1"><PlayButton src={s.src} text={s.es} /></div>
               <div className="col-start-2 self-center sm:col-start-3">
@@ -151,13 +153,13 @@ function Choices({ talk, turn, english, onEnglish, onSay }: { talk: Talk; turn: 
   const said = turn.replies.map((r) => ` ${plain(r.es).replace(/[^\p{L}]+/gu, ' ')} `).join('');
   const words = Object.entries(talk.glosses).filter(([es]) => said.includes(` ${plain(es)} `));
   return (
-    <section aria-labelledby="choose" className="arrive mt-6 border-t border-soft pt-5">
+    <section aria-labelledby="choose" className="arrive mt-6 pt-3">
       <h2 id="choose" className="font-semibold">What do you say?</h2>
       <ul className="mt-3 space-y-2">
         {turn.replies.map((r) => (
           <li key={r.id} className="grid grid-cols-[2.75rem_1fr] items-center gap-x-3">
             <PlayButton src={clipUrl(WORLD, talk.you, r.es)} text={r.es} />
-            <button type="button" onClick={() => onSay(r)} className="min-h-14 rounded-control border border-soft px-4 py-2 text-left leading-snug hover:border-accent hover:bg-raised">
+            <button type="button" onClick={() => onSay(r)} className="option min-h-15 px-5 py-2.5 text-left leading-snug">
               <Es className="text-lead!">{r.es}</Es>
               {english && <span className="block text-soft">{r.en}</span>}
             </button>
@@ -188,22 +190,24 @@ function After({ talk, ending, said, hints, lost, again }: { talk: Talk; ending:
   const earned = ending.outcome === 'great' && hints === 0;
   return (
     <>
-      <p className="text-soft">{OUTCOME[ending.outcome]}</p>
-      <StepTitle className="mt-1 text-head wide font-bold">{ending.title}</StepTitle>
-      <p className="mt-4 max-w-prose text-lead">{ending.text}</p>
+      <Opening>
+        <p className="text-lead">{OUTCOME[ending.outcome]}</p>
+        <StepTitle className="h-big mt-1 text-[clamp(2.2rem,1.5rem+3.6vw,4rem)]! outline-none">{ending.title}</StepTitle>
+      </Opening>
+      <p className="max-w-prose text-lead">{ending.text}</p>
       <p className="mt-4 max-w-prose">{POLITE[manner(polite, mine.length)]} {unclear ? `${unclear === 1 ? 'One reply' : `${unclear} replies`} left them guessing.` : 'They always knew what you meant.'}</p>
       {earned
-        ? <p className="mt-4 max-w-prose border-l-4 border-accent pl-4 font-semibold">You did it without translating a line. Badge: {talk.ability}.</p>
+        ? <p className="mt-4 max-w-prose note font-semibold">You did it without translating a line. Badge: {talk.ability}.</p>
         : <p className="mt-4 max-w-prose text-soft">{hints ? `You translated ${hints === 1 ? 'one line' : `${hints} lines`}.` : 'You didn’t translate a single line.'} There’s a badge for a great ending without translating any.</p>}
       <p className="mt-4 text-soft">You’ve found {seen} of {all} endings.</p>
       {lost && <p role="alert" className="mt-4 text-bad">This conversation couldn’t be saved. Check that your device has free space.</p>}
 
-      <h2 className="mt-12 text-title wide font-semibold">What you said</h2>
-      <ol className="mt-4 border-t border-line">
+      <h2 className="mt-12 h-mid">What you said</h2>
+      <ol className="mt-4 rows">
         {mine.map((s, i) => {
           const instead = better(s.turn!, s.reply!);
           return (
-            <li key={i} className="grid grid-cols-[2.75rem_1fr] gap-x-4 border-b border-line py-4">
+            <li key={i} className="grid grid-cols-[2.75rem_1fr] gap-x-4 py-4">
               <PlayButton src={s.src} text={s.es} />
               <div>
                 <p className="leading-snug"><Es className="text-lead! font-bold">{s.es}</Es><span className="block text-soft">{s.en}</span></p>

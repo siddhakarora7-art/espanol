@@ -3,7 +3,11 @@ export const THEMES = ['dark', 'light', 'system'] as const;
 export const SPEEDS = [0.7, 0.85, 1] as const;
 export const MOTIONS = ['system', 'reduce'] as const;
 
+/** Which look of the app these settings were made for. The second one starts light. */
+const LOOK = 2;
+
 export interface Preferences {
+  look: typeof LOOK;
   theme: (typeof THEMES)[number];
   speed: (typeof SPEEDS)[number];
   motion: (typeof MOTIONS)[number];
@@ -18,7 +22,7 @@ export interface Preferences {
   safetySeen: boolean;
 }
 
-export const DEFAULTS: Preferences = { theme: 'dark', speed: 1, motion: 'system', welcomed: false, voice: '', autoDownload: true, backedUpAt: 0, safetySeen: false };
+export const DEFAULTS: Preferences = { look: LOOK, theme: 'light', speed: 1, motion: 'system', welcomed: false, voice: '', autoDownload: true, backedUpAt: 0, safetySeen: false };
 const KEY = 'espanol.preferences';
 
 /** Keeps every valid setting and replaces anything damaged or unknown with its default. */
@@ -30,7 +34,9 @@ export function readPreferences(stored: string | null): Preferences {
   } catch { /* Damaged settings fall back to the defaults. */ }
   const pick = <T>(allowed: readonly T[], value: unknown, fallback: T) => (allowed.includes(value as T) ? (value as T) : fallback);
   return {
-    theme: pick(THEMES, raw.theme, DEFAULTS.theme),
+    look: LOOK,
+    // Dark used to be the default, so a dark setting from then isn't a choice anyone made.
+    theme: raw.look !== LOOK && raw.theme === 'dark' ? DEFAULTS.theme : pick(THEMES, raw.theme, DEFAULTS.theme),
     speed: pick(SPEEDS, raw.speed, DEFAULTS.speed),
     motion: pick(MOTIONS, raw.motion, DEFAULTS.motion),
     welcomed: raw.welcomed === true,

@@ -2,7 +2,6 @@ import { Navigate } from 'react-router';
 import { useCourse, useInstall, usePreferences, useSummary } from '../../app/hooks.ts';
 import { PHASES, phaseOf } from '../../content/phases.ts';
 import { Button, ButtonLink } from '../../design/controls.tsx';
-import { Field } from '../../design/Field.tsx';
 import { Focus, Sheet, Sky, Words } from '../../design/Sky.tsx';
 import { fit, PageHeading } from '../../design/Text.tsx';
 import { Tilde } from '../../design/Tilde.tsx';
@@ -19,7 +18,7 @@ export function Today() {
   const { status, progress, done, next } = useCourse();
   const { welcomed } = usePreferences();
   const summary = useSummary();
-  if (status === 'loading') return <Field phase={1} className="min-h-[70dvh]"><span className="sr-only">Loading your progress</span></Field>;
+  if (status === 'loading') return <Sky phase={1} clouds className="min-h-dvh"><span className="sr-only">Loading your progress</span></Sky>;
   if (!welcomed && !progress.length) return <Navigate to="/welcome" replace />;
   if (next === undefined) return <Finished done={done} />;
 
@@ -29,8 +28,8 @@ export function Today() {
   const daysHere = daysOfPhase(phase.phase), behind = daysHere.filter((d) => done.has(d)).length;
   return (
     <>
-      <Sky phase={phase.phase} clouds held className="h-[max(100dvh,40rem)]">
-        <div className="safe-x flex h-full flex-col items-center justify-center gap-y-[clamp(1.25rem,3.4svh,2.25rem)] pt-20 pb-[calc(7.5rem+env(safe-area-inset-bottom))] text-center md:pb-10">
+      <Sky phase={phase.phase} clouds held tall className="min-h-[max(100dvh,40rem)]">
+        <div className="safe-x flex min-h-[max(100dvh,40rem)] flex-col items-center justify-center gap-y-[clamp(1.25rem,3.4svh,2.25rem)] pt-20 pb-[calc(7.5rem+env(safe-area-inset-bottom))] text-center md:pb-10">
           <div className="@container w-full max-w-6xl" style={fit(plan.title.es.length > plan.title.en.length ? plan.title.es : plan.title.en)}>
             <p className="voices voice-en"><Words text={plan.title.en} /></p>
             <PageHeading title="Today" lang="es" className="voices voice-es"><Words text={plan.title.es} from={260} /></PageHeading>
@@ -43,7 +42,7 @@ export function Today() {
           </div>
           <div className="focus-in glass-deep w-full max-w-2xl rounded-card px-6 pt-4 pb-5 text-left max-sm:px-5" style={{ animationDelay: '800ms' }}>
             <div className="flex items-baseline justify-between gap-4"><p className="text-lead font-semibold tracking-[-0.02em]">{phase.name}</p><p className="tabular-nums">{behind} of {daysHere.length} days</p></div>
-            <div style={{ viewTransitionName: 'tilde' }} className="mx-auto -mt-3 -mb-1 max-w-md"><Tilde days={daysHere} done={done} current={next} draw /></div>
+            <div style={{ viewTransitionName: 'tilde' }} className="mx-auto mt-1 -mb-1 max-w-md"><Tilde days={daysHere} done={done} current={next} draw /></div>
             <p className="text-on-field-soft">
               {plan.kind === 'lesson' ? '' : `${KIND[plan.kind]}, `}{plan.kind === 'lesson' ? 'About' : 'about'} an hour. Day {next} of {COURSE_DAYS}.
               {!isWritten(next) && ' This lesson isn’t written yet.'}
@@ -82,13 +81,16 @@ function KeepSafe() {
 }
 
 const Finished = ({ done }: { done: ReadonlySet<number> }) => (
-  <Field phase={6} className="min-h-dvh">
-    <div className="column safe-x @container pt-8 pb-14 md:pt-12">
-      <div className="max-w-3xl"><Tilde days={daysOfPhase(6)} done={done} draw /></div>
-      <PageHeading title="Today" lang="es" className="headline" style={fit('Lo hiciste')}>Lo hiciste</PageHeading>
-      <p className="mt-3 text-title">You did it: all 120 days.</p>
-      <p className="mt-4 mb-8 max-w-prose text-lead">Every lesson stays open, so you can go back to any day.</p>
-      <ButtonLink to="/course" look="field">Open the course</ButtonLink>
+  <Sky phase={6} clouds className="min-h-dvh">
+    <div className="safe-x flex min-h-dvh flex-col items-center justify-center pb-24 text-center">
+      <div className="@container w-full max-w-6xl" style={fit('Los terminaste')}>
+        <p className="voices voice-en"><Words text="You did it." /></p>
+        <PageHeading title="Today" lang="es" className="voices voice-es"><Words text="Lo hiciste." from={260} /></PageHeading>
+      </div>
+      <div className="mt-6 w-full max-w-lg"><Tilde days={daysOfPhase(6)} done={done} draw /></div>
+      <p className="mt-6 text-title">All 120 days.</p>
+      <p className="mt-3 mb-8 max-w-prose text-lead">Every lesson stays open, so you can go back to any day.</p>
+      <ButtonLink to="/course" look="field" className="min-h-14! px-8! text-lead!">Open the course</ButtonLink>
     </div>
-  </Field>
+  </Sky>
 );

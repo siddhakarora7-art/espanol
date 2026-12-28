@@ -23,8 +23,8 @@ export function Builder() {
   const part = made.parts.find((p) => p.es === picked) ?? verb;
   return (
     <>
-      <p className="mt-3 max-w-prose text-lead">One sentence, {WHO.length * lab.actions.length * WHEN.length * HOW.length} ways to say it. Change one thing at a time, and press any part to see why it’s there.</p>
-      <div role="group" aria-label="The sentence" className="mt-8 flex min-h-32 flex-wrap items-center gap-x-1 gap-y-2 border-y border-line py-6" lang="es">
+      <p className="max-w-prose text-lead">One sentence, {WHO.length * lab.actions.length * WHEN.length * HOW.length} ways to say it. Change one thing at a time, and press any part to see why it’s there.</p>
+      <div role="group" aria-label="The sentence" className="panel mt-7 flex min-h-36 flex-wrap items-center gap-x-1 gap-y-2 px-5 py-6 sm:px-7" lang="es">
         {how === 'ask' && <Es className="text-head! leading-none text-soft">¿</Es>}
         {made.parts.map((p, i) => (
           <motion.button

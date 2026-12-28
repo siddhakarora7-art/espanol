@@ -5,11 +5,11 @@ export const SKILL_NAMES = { vocabulary: 'Vocabulary', grammar: 'Grammar', liste
 
 /** Right answers out of those given, one row for each skill. */
 export const Scores = ({ scores }: { scores: SkillScore[] }) => (
-  <dl className="mt-5 border-t border-line">
+  <dl className="mt-5 rows">
     {scores.map(({ skill, right, of }) => (
-      <div key={skill} className="grid grid-cols-[7rem_1fr_auto] items-center gap-x-4 border-b border-line py-3">
+      <div key={skill} className="grid grid-cols-[7rem_1fr_auto] items-center gap-x-4 py-3.5">
         <dt className="font-semibold">{SKILL_NAMES[skill]}</dt>
-        <dd aria-hidden="true" className="h-2.5 overflow-hidden rounded-[2px] bg-line"><div className="h-full bg-accent" style={{ width: `${(right / of) * 100}%` }} /></dd>
+        <dd aria-hidden="true" className="h-2.5 overflow-hidden rounded-full bg-line"><div className="h-full bg-accent" style={{ width: `${(right / of) * 100}%` }} /></dd>
         <dd className="tabular-nums">{right} of {of}</dd>
       </div>
     ))}

@@ -7,7 +7,7 @@ import { phaseOf } from '../../content/phases.ts';
 import type { DayLesson, Exercise } from '../../content/schema.ts';
 import type { SyllabusDay } from '../../content/syllabus-types.ts';
 import { Button, ButtonLink, PlayButton } from '../../design/controls.tsx';
-import { Actions, Frame, StepTitle } from '../../design/frame.tsx';
+import { Actions, Frame, Opening, StepTitle } from '../../design/frame.tsx';
 import { TapText } from '../../design/TapText.tsx';
 import { acceptedAnswers, type Result, type Verdict } from '../../engine/answers.ts';
 import { COURSE_DAYS, parseDay } from '../../engine/course.ts';
@@ -171,7 +171,7 @@ function Player({ lesson, plan, steps, sitting, jumped }: PlayerProps) {
       case 'finish': return <Finish plan={plan} steps={steps} answers={answers.current} back={back} onGo={(id) => goTo(steps.findIndex((s) => s.id === id))} onFail={() => setSaving(false)} />;
       case 'exercise': {
         const about = step.section === 'listening' ? <div className="mb-8"><Listen day={day} listening={lesson.listening} /></div>
-          : step.section === 'reading' ? <details className="mb-8 border-y border-line"><summary className="flex min-h-12 cursor-pointer items-center font-semibold">Show the text again</summary><div className="pt-2 pb-5"><Read {...page} focus={false} /></div></details>
+          : step.section === 'reading' ? <details className="mb-8 panel px-5"><summary className="flex min-h-14 cursor-pointer items-center font-semibold">Show the text again</summary><div className="pt-2 pb-5"><Read {...page} focus={false} /></div></details>
           : undefined;
         return (
           <ExerciseView
@@ -186,7 +186,7 @@ function Player({ lesson, plan, steps, sitting, jumped }: PlayerProps) {
 
   return (
     <Frame phase={phaseOf(day)} leaveTo={`/day/${day}`} leave="Leave" label={step.section === 'quiz' && assessed ? KIND[plan.kind] : NAMES[step.section]} progress={{ parts: SECTIONS.length, at: step.kind === 'finish' ? SECTIONS.length : SECTIONS.indexOf(step.section) }}>
-      {!saving && <p role="alert" className="mb-8 border-l-4 border-bad pl-4">This browser isn’t saving your answers. You can carry on, but they’ll be lost when you leave. Private browsing and full storage are the usual causes.</p>}
+      {!saving && <p role="alert" className="mb-8 rounded-card bg-bad/12 px-5 py-4">This browser isn’t saving your answers. You can carry on, but they’ll be lost when you leave. Private browsing and full storage are the usual causes.</p>}
       <div key={`${step.id}${quizAt}`} className="arrive">{body()}</div>
     </Frame>
   );
@@ -272,7 +272,7 @@ function Results({ plan, steps, answers, since, onRetake, onNext, onFail }: { pl
       <Scores scores={scores} />
       {final && <p className="mt-6 text-lead font-semibold">{passed(scores) ? `Passed: ${KIND[plan.kind].toLowerCase()}, Day ${plan.day}.` : 'Not passed yet. Go back over the weakest skill, then take it again.'}</p>}
       {final && passed(scores) && behind > 0 && plan.day < COURSE_DAYS && (
-        <div className="mt-4 border-l-4 border-accent pl-4">
+        <div className="mt-4 note">
           <p className="max-w-prose">{skipped ? `Day ${plan.day + 1} is next once you finish today. The earlier days stay open, and aren’t counted as done.` : `You haven’t done ${behind} of the earlier days. You’ve shown you know this material, so you can skip them.`}</p>
           {!skipped && <Button look="quiet" className="mt-3" onClick={() => { record.skipTo(plan.day).then(() => setSkipped(true), onFail); }}>Skip the earlier days</Button>}
         </div>
@@ -280,9 +280,9 @@ function Results({ plan, steps, answers, since, onRetake, onNext, onFail }: { pl
       {wrong.length > 0 && (
         <>
           <h2 className="mt-10 text-lead font-semibold">Look at these again</h2>
-          <ul className="mt-3 border-t border-line">
+          <ul className="mt-3 rows">
             {wrong.map(({ exercise, given }) => (
-              <li key={exercise.id} className="border-b border-line py-4">
+              <li key={exercise.id} className="py-4">
                 <p>{asked(exercise)}</p>
                 <p className="mt-1 text-soft">You answered: {given || 'nothing'}</p>
                 {exercise.type !== 'match' && <p className="font-semibold text-good">Answer: {acceptedAnswers(exercise)[0]}</p>}
@@ -310,9 +310,12 @@ function Finish({ plan, steps, answers, back, onGo, onFail }: { plan: SyllabusDa
   const worst = [...missed].sort((a, b) => b[1] - a[1]).slice(0, 4);
   return (
     <>
-      <StepTitle>{complete ? `Day ${day} is done` : `Day ${day} so far`}</StepTitle>
+      <Opening>
+        <StepTitle className="h-big text-[clamp(2.4rem,1.6rem+4vw,4.4rem)]! outline-none">{complete ? `Day ${day} is done` : `Day ${day} so far`}</StepTitle>
+        <p lang="es" className="voice-es mt-1 text-[clamp(2.5rem,1.7rem+4.2vw,4.7rem)]!">{complete ? '¡Bien hecho!' : 'Casi, casi.'}</p>
+      </Opening>
       {!complete && (
-        <div className="mt-4 border-l-4 border-accent pl-4">
+        <div className="mt-4 note">
           <p>{open.length === 1 ? 'One question is' : `${open.length} questions are`} still unanswered. Finish them, or mark the day as done if you’ve seen enough.</p>
           <div className="mt-3 flex flex-wrap gap-3">
             <Button onClick={() => onGo(open[0]!.id)}>Go to the first one</Button>

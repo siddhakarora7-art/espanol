@@ -16,9 +16,10 @@ test('a first visit goes through the introduction once', async ({ page }, { proj
     await expect(page.getByRole('listitem')).toHaveCount(2);
     await page.getByRole('link', { name: 'Next' }).click();
   }
-  await page.getByRole('radio', { name: 'Light' }).check();
-  await page.getByRole('radio', { name: 'Slow' }).check();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await page.getByRole('radio', { name: 'Dark' }).check();
+  await page.getByRole('radio', { name: 'Slow' }).check();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('link', { name: 'Next' }).click();
   await expect(page.getByRole('heading', { name: 'Where your progress lives' })).toBeVisible();
   await page.goBack();
@@ -28,7 +29,7 @@ test('a first visit goes through the introduction once', async ({ page }, { proj
   await expect(page.getByRole('heading', { ...h1, name: 'Hola' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('heading', { ...h1, name: 'Hola' })).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await visit(page, '/settings');
   await expect(page.getByRole('radio', { name: 'Slow' })).toBeChecked();
 });
@@ -63,7 +64,8 @@ test('saved progress decides where you are, and survives a reload', async ({ pag
 
 test('finishing all 120 days has its own ending', async ({ page }) => {
   await enter(page, { done: 120 });
-  await expect(page.getByText('You did it: all 120 days.')).toBeVisible();
+  await expect(page.getByRole('heading', { ...h1, name: 'Lo hiciste.' })).toBeVisible();
+  await expect(page.getByText('All 120 days.')).toBeVisible();
   await page.getByRole('link', { name: 'Open the course' }).click();
   await expect(page.getByRole('button', { name: /Real-world practice.*20 done/ })).toBeVisible();
 });
@@ -164,7 +166,7 @@ test('blocked storage is announced and the app still opens', async ({ page }) =>
 test('damaged settings fall back to the defaults', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('espanol.preferences', '{broken'));
   await page.goto('./#/settings');
-  await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Light' })).toBeChecked();
   await expect(page.getByRole('radio', { name: 'Natural' })).toBeChecked();
 });
 
@@ -182,9 +184,9 @@ test('everything works from the keyboard', async ({ page, browserName }) => {
   await page.keyboard.press('Enter');
   await expect(page.getByRole('link', { name: /Day 41 / })).toBeVisible();
   await visit(page, '/settings');
-  await page.getByRole('radio', { name: 'Dark' }).focus();
+  await page.getByRole('radio', { name: 'Light' }).focus();
   await page.keyboard.press('ArrowRight');
-  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
 });
 
 const AREAS = {

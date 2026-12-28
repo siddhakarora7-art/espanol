@@ -34,6 +34,7 @@ npm run test:e2e  # browser tests of the built site. Build first; needs: npx pla
 npm run curriculum  # regenerates docs/CURRICULUM.md from the syllabus
 npm run icons     # redraws the app icons
 npm run art       # redraws the map and the word card pictures from open data
+npm run skies     # repaints the six skies. Needs a graphics chip
 npm run stills    # redraws the still pictures of the five places. Build first, and again afterwards
 ```
 

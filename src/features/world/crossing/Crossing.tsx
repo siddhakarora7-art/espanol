@@ -14,16 +14,16 @@ export default function Crossing({ stops, reached, onFail }: { stops: readonly C
   const [front, setFront] = useState(-1);
   const [shown, setShown] = useState(false);
   const go = useNavigate();
-  const section = () => holder.current!.closest<HTMLElement>('[data-crossing]')!;
-  const travel = () => section().offsetHeight - innerHeight;
-  const to = (i: number) => scrollTo({ top: section().offsetTop + travel() * (0.075 + (0.86 * i) / (stops.length - 1)), behavior: 'smooth' });
+  /** Where the flight begins on the page, and how far it goes. */
+  const course = () => { const el = holder.current?.closest<HTMLElement>('[data-crossing]'); return el && { from: el.offsetTop, length: el.offsetHeight - innerHeight }; };
+  const to = (i: number) => { const c = course(); if (c) scrollTo({ top: c.from + c.length * (0.075 + (0.86 * i) / (stops.length - 1)), behavior: 'smooth' }); };
 
   useEffect(() => {
     let live = true, inView = true;
     const canvas = document.createElement('canvas');
     canvas.className = 'block size-full';
     holder.current!.append(canvas);
-    const follow = () => flight.current?.scroll(Math.min(1, Math.max(0, (scrollY - section().offsetTop) / travel())));
+    const follow = () => { const c = course(); if (c) flight.current?.scroll(Math.min(1, Math.max(0, (scrollY - c.from) / c.length))); };
     const wake = () => flight.current?.run(inView && document.visibilityState === 'visible');
     const watch = new IntersectionObserver(([entry]) => { inView = entry!.isIntersecting; wake(); });
     const size = new ResizeObserver(() => flight.current?.resize());

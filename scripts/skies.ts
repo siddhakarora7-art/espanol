@@ -11,7 +11,7 @@ const at = (side: number, height: number) => { const a = (side * Math.PI) / 180,
 const SKIES = [
   { zenith: '#163a8c', middle: '#6794d8', low: '#d9b4c4', horizon: '#ffc99a', sun: at(-66, 11), sunColour: '#ffb27c', above: '#7c98d8', below: '#42549a', seed: 3.7, stars: 0, haze: 0.028, glow: 0.9, power: 0.86 },
   { zenith: '#34489a', middle: '#a48bb8', low: '#f0a184', horizon: '#ffbd78', sun: at(52, 8), sunColour: '#ff9d63', above: '#a184b8', below: '#58488a', seed: 11.2, stars: 0, haze: 0.026, glow: 1, power: 0.84 },
-  { zenith: '#155cbf', middle: '#6daaea', low: '#cfe2ee', horizon: '#ffecc4', sun: at(-58, 32), sunColour: '#fff0cf', above: '#9cc0ee', below: '#6189c8', seed: 21.4, stars: 0, haze: 0.022, glow: 0.7, power: 0.6 },
+  { zenith: '#0d469f', middle: '#3f86d6', low: '#a9cdee', horizon: '#ffe9bd', sun: at(-58, 32), sunColour: '#fff0cf', above: '#9cc0ee', below: '#6189c8', seed: 21.4, stars: 0, haze: 0.022, glow: 0.7, power: 0.6 },
   { zenith: '#3f3a92', middle: '#9a68b4', low: '#e67fa0', horizon: '#ffa184', sun: at(60, 8), sunColour: '#ff9490', above: '#a274c0', below: '#523c8c', seed: 34.9, stars: 0.12, haze: 0.026, glow: 1, power: 0.8 },
   { zenith: '#07303f', middle: '#1f7680', low: '#86bca8', horizon: '#f8d3a0', sun: at(-56, 7), sunColour: '#ffcf9f', above: '#4b9ca4', below: '#184f60', seed: 47.3, stars: 0.3, haze: 0.027, glow: 0.8, power: 0.62 },
   { zenith: '#060c20', middle: '#1a2a52', low: '#3e5486', horizon: '#7f94bd', sun: at(46, 26), sunColour: '#aebfe8', above: '#3a4d7e', below: '#141e3c', seed: 58.6, stars: 1, haze: 0.024, glow: 0.55, power: 0.4 },

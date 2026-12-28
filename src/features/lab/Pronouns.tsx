@@ -42,13 +42,13 @@ export function Pronouns() {
   const why = { none: '“Le” is already there. Spanish likes to announce the person, even when you name them.', thing: '“El café” becomes “lo”. Next to it, “le” turns into “se”, because Spanish never says “le lo”.', person: 'With Mateo gone, “le” does his job alone.', both: 'Both gone. The person comes first, then the thing: “se lo”.' }[which];
   return (
     <>
-      <p className="mt-3 max-w-prose text-lead">Small words, strict order. Replace the coffee and Mateo, and watch where their pronouns go.</p>
+      <p className="max-w-prose text-lead">Small words, strict order. Replace the coffee and Mateo, and watch where their pronouns go.</p>
       <div className="mt-8"><Choice name="frame" legend="Sentence" value={id} onChange={setId} options={lab.frames.map((f) => ({ value: f.id, label: f.name }))} /></div>
       <div className="mt-5 flex flex-wrap gap-3">
         <Button look={thing ? 'main' : 'quiet'} aria-pressed={thing} onClick={() => setThing(!thing)}>The coffee is “it”</Button>
         <Button look={person ? 'main' : 'quiet'} aria-pressed={person} onClick={() => setPerson(!person)}>Mateo is “him”</Button>
       </div>
-      <div className="mt-8 border-y border-line py-7">
+      <div className="panel mt-7 px-5 py-6 sm:px-7">
         <Sentence es={frame[which]} name="a" />
         {frame.also && <><p className="my-4 pl-15 text-soft">or</p><Sentence es={frame.also[which]} name="b" /></>}
         <div role="status" className="mt-6 max-w-prose"><p className="text-lead">{frame.en[which]}</p><p className="mt-2">{why}</p><p className="mt-2 font-semibold">{frame.rule}</p></div>

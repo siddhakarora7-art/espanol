@@ -81,9 +81,9 @@ export function Transcript({ day, listening }: { day: number; listening: Listeni
         <Button look="quiet" onClick={() => (at === undefined ? play(0) : stop())}><Icon name={at === undefined ? 'play' : 'stop'} className="size-5" />{at === undefined ? 'Play and read along' : 'Stop'}</Button>
         <Button look="quiet" aria-pressed={english} onClick={() => setEnglish(!english)}>{english ? 'Hide the English' : 'Show the English'}</Button>
       </div>
-      <ol className="mt-6 border-t border-line">
+      <ol className="mt-6 rows">
         {listening.lines.map((line, i) => (
-          <li key={i} className={`grid grid-cols-[2.75rem_1fr] gap-x-4 border-b border-line py-3 ${i === at ? 'bg-raised' : ''}`}>
+          <li key={i} className={`grid grid-cols-[2.75rem_1fr] gap-x-4 py-3 ${i === at ? '-mx-3 rounded-[18px] bg-ink/6 px-3' : ''}`}>
             <PlayButton src={sources[i]!} text={line.es} />
             <div>
               <p className="text-small text-soft">{line.who}</p>

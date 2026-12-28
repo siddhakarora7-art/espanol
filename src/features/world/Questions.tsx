@@ -46,7 +46,7 @@ export function Questions({ list, save, praise, retry }: {
       <h3 className="mt-1 mb-4 max-w-prose text-lead font-semibold">{q.es && <Es className="block text-title!">{q.es}</Es>}<span className={q.es ? 'font-normal text-soft' : ''}>{q.question}</span></h3>
       <OptionAnswer key={q.id} label={q.question} options={q.options} chosen={chosen} answer={q.answer} reveal={chosen !== undefined} onChoose={choose} />
       {chosen !== undefined && (
-        <div role="status" className={`mt-6 border-l-4 pl-4 ${chosen === q.answer ? 'border-good' : 'border-bad'}`}>
+        <div role="status" className={`mt-6 arrive rounded-card px-5 py-4 ${chosen === q.answer ? 'bg-good/12' : 'bg-bad/12'}`}>
           <p className={`font-semibold ${chosen === q.answer ? 'text-good' : 'text-bad'}`}>{chosen === q.answer ? 'Right' : 'Not quite'}</p>
           {q.say && <div className="mt-2 flex items-center gap-3"><PlayButton src={q.say.src} text={q.say.es} /><Es className="text-lead!">{q.say.es}</Es></div>}
           <p className="mt-2 mb-4 max-w-prose">{q.why}</p>

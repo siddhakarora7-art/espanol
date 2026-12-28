@@ -29,12 +29,12 @@ export function Past() {
   const { at: playing, play, stop } = useSequence(lab.past.map((c) => heard(full(c))));
   return (
     <>
-      <p className="mt-3 max-w-prose text-lead">Spanish has two past tenses. The imperfect paints what was going on. The preterite says what happened next.</p>
+      <p className="max-w-prose text-lead">Spanish has two past tenses. The imperfect paints what was going on. The preterite says what happened next.</p>
       <Timeline told={told} />
       <p className="max-w-prose text-soft">The stroke is the background. It grows with everything that was going on. The points are events, in order.</p>
-      <div className="mt-8 grid gap-x-14 gap-y-8 border-t border-line pt-8 lg:grid-cols-2">
+      <div className="mt-8 grid gap-x-14 gap-y-8 pt-4 lg:grid-cols-2">
         <section aria-labelledby="choose">
-          <h2 id="choose" className="text-title wide font-semibold">{clause ? 'What kind of thing is it?' : 'That’s the whole story'}</h2>
+          <h2 id="choose" className="h-mid">{clause ? 'What kind of thing is it?' : 'That’s the whole story'}</h2>
           {clause ? (
             <>
               <p className="mt-1 text-soft">{at + 1} of {lab.past.length}</p>
@@ -43,7 +43,7 @@ export function Past() {
                 {([['line', 'It was going on'], ['point', 'It happened']] as const).map(([kind, name]) => <Button key={kind} look={chosen === kind ? 'main' : 'quiet'} aria-pressed={chosen === kind} disabled={chosen !== undefined && chosen !== kind} onClick={() => { if (!chosen) setChosen(kind); }}>{name}</Button>)}
               </div>
               {chosen && (
-                <div role="status" className={`mt-6 border-l-4 pl-4 ${chosen === clause.kind ? 'border-good' : 'border-bad'}`}>
+                <div role="status" className={`mt-6 arrive rounded-card px-5 py-4 ${chosen === clause.kind ? 'bg-good/12' : 'bg-bad/12'}`}>
                   <p className={`font-semibold ${chosen === clause.kind ? 'text-good' : 'text-bad'}`}>{chosen === clause.kind ? 'Right' : 'Not quite'}: {clause.kind === 'line' ? 'imperfect' : 'preterite'}</p>
                   <div className="mt-2 flex items-center gap-3"><PlayButton src={heard(full(clause))} text={full(clause)} /><Es className="text-lead! font-bold">{full(clause)}</Es></div>
                   <p className="mt-2 max-w-prose">{clause.why}</p>
@@ -56,7 +56,7 @@ export function Past() {
           )}
         </section>
         <section aria-labelledby="story">
-          <h2 id="story" className="text-title wide font-semibold">The story so far</h2>
+          <h2 id="story" className="h-mid">The story so far</h2>
           {told.length === 0 ? <p className="mt-3 text-soft">It begins with your first choice.</p> : (
             <>
               <p className="mt-3 text-lead leading-relaxed" lang="es">{told.map((c, i) => <span key={c.id} className={`es ${c.kind === 'point' ? 'font-bold' : ''} ${playing === i ? 'underline decoration-accent decoration-4 underline-offset-4' : ''}`}>{full(c)} </span>)}</p>

@@ -80,7 +80,7 @@ export function ExerciseView({ exercise: e, day, mode = 'learn', about, onAnswer
     <article>
       {about}
       <StepTitle focus={!TYPED.includes(e.type)}>{title}</StepTitle>
-      {passage && <blockquote className="mt-5 border-l-4 border-accent pl-4 text-lead"><Es>{passage}</Es></blockquote>}
+      {passage && <blockquote className="mt-5 note text-lead"><Es>{passage}</Es></blockquote>}
       {hearing && src && (
         <div className="mt-5 flex items-center gap-3">
           <PlayButton src={src} text={hearing.text} hidden={!locked} size="size-14" />
@@ -94,7 +94,7 @@ export function ExerciseView({ exercise: e, day, mode = 'learn', about, onAnswer
       {e.type === 'translate' && <p className="mt-4 text-lead" lang={e.to === 'en' ? 'es' : undefined}>{e.to === 'en' ? <Es>{e.prompt}</Es> : e.prompt}</p>}
       {e.type === 'conjugate' && <p className="mt-4 text-lead"><Es className="font-bold">{e.inf}</Es>, {TENSE_LABELS[e.tense]}, <Es>{PERSON_LABELS[e.person]}</Es></p>}
 
-      <div className="mt-6">
+      <div className="mt-7">
         {e.type === 'choice' && <OptionAnswer label="Answers" options={e.options} chosen={chosen} answer={e.answer} reveal={locked} onChoose={choose} />}
         {e.type === 'truefalse' && <OptionAnswer label="Answers" options={TRUE_FALSE} chosen={chosen} answer={e.answer ? 0 : 1} reveal={locked} onChoose={choose} />}
         {e.type === 'gap' && <GapAnswer exercise={e} value={text} onChange={setText} onSubmit={() => void submit(given)} locked={locked} />}
@@ -141,7 +141,7 @@ function Feedback({ exercise: e, day, verdict, given, onOverrule }: { exercise: 
   const inSpanish = e.type !== 'translate' || e.to === 'es';
   const mayMeanTheSame = e.type === 'translate' && verdict.result === 'wrong' && given !== '' && onOverrule !== undefined;
   return (
-    <section ref={ref} role="status" className={`mt-7 scroll-mb-32 border-l-4 pl-4 ${good ? 'border-good' : 'border-bad'}`}>
+    <section ref={ref} role="status" className={`arrive mt-7 scroll-mb-40 rounded-card px-5 py-5 sm:px-6 ${good ? 'bg-good/12' : 'bg-bad/12'}`}>
       <p className={`flex items-center gap-2 text-lead font-semibold ${good ? 'text-good' : 'text-bad'}`}>
         {good && <Icon name="done" className="size-6" />}{e.type === 'match' && !good ? 'All matched, with some misses' : WORD[verdict.result]}
       </p>

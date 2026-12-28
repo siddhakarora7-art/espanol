@@ -152,7 +152,8 @@ export async function cross(canvas: HTMLCanvasElement, stops: readonly CrossingS
     shared.skyA!.value = skyTextures[a]; shared.skyB!.value = skyTextures[b]; shared.cloudA!.value = cloudTextures[a]; shared.cloudB!.value = cloudTextures[b];
     shared.between!.value = smooth(0.2, 0.8, along - i0);
     shared.time!.value = seconds;
-    (shared.slide!.value as Vector2).set(eased.x * 0.006, at * -0.03 - eased.y * 0.004);
+    // Begins looking a little upwards, where the title is, and levels out on the way.
+    (shared.slide!.value as Vector2).set(eased.x * 0.006, 0.1 - smooth(0, 0.1, at) * 0.07 - at * 0.05 - eased.y * 0.004);
 
     const radius = narrow ? 2.15 : 3.05, step = narrow ? 1.12 : 1.02, home = narrow ? 0 : -0.44;
     windows.forEach(({ group, uniforms }, i) => {
@@ -202,7 +203,7 @@ export async function cross(canvas: HTMLCanvasElement, stops: readonly CrossingS
     camera.aspect = width / height;
     camera.updateProjectionMatrix();
     const screen = width / height;
-    (shared.cover!.value as Vector2).set(Math.min(screen / 1.6, 1) * 0.93, Math.min(1.6 / screen, 1) * 0.93);
+    (shared.cover!.value as Vector2).set(Math.min(screen / 1.6, 1) * 0.78, Math.min(1.6 / screen, 1) * 0.78);
     place(last / 1000);
     draw();
   }

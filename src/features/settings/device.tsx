@@ -68,7 +68,7 @@ export function OfflineUse() {
             options={[{ value: 'auto', label: 'Automatically' }, { value: 'ask', label: 'When I ask' }]}
           />
           <div className="max-w-xl">
-            <ul className="border-t border-line">
+            <ul className="divide-y divide-line/50">
               {list.map((p) => (
                 <Phase
                   key={p.phase} audio={p} busy={busy?.includes(p.phase) ?? false} free={!busy}
@@ -90,7 +90,7 @@ function Phase({ audio: { phase, have, of, bytes }, busy, free, onStop, onRemove
   const name = phase === WORLD ? 'Conversations, countries and places' : PHASES[phase - 1]!.name;
   const complete = have === of;
   return (
-    <li data-phase={phase || undefined} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line py-3">
+    <li data-phase={phase || undefined} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
       <div className="min-w-0 flex-1 basis-56">
         <p>{name}<span className="block text-small text-soft tabular-nums">{complete ? `Ready offline, ${size(bytes)}` : have || busy ? `${have} of ${of} recordings, ${size(bytes * have / of)} of ${size(bytes)}` : `Not downloaded, ${size(bytes)}`}</span></p>
         {busy && <div className="mt-2 h-1.5 overflow-hidden rounded-[2px] bg-line" role="progressbar" aria-label={`Downloading ${name}`} aria-valuemin={0} aria-valuemax={of} aria-valuenow={have}><div className="h-full bg-accent" style={{ width: `${(have / of) * 100}%` }} /></div>}

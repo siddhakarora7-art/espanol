@@ -302,7 +302,11 @@ test('tiles can be dragged into order', async ({ page }) => {
   await takeLesson(page, 2, { from: 'explain', until: target.id });
   const line = page.getByRole('group', { name: 'Your sentence' });
   const drag = async (name: RegExp, x: number) => {
-    const tile = (await page.getByRole('button', { name }).first().boundingBox())!, box = (await line.boundingBox())!;
+    // The other tiles close up when one leaves. Wait for that, as a hand would.
+    const where = () => page.getByRole('button', { name }).first().boundingBox();
+    let was = '';
+    await expect.poll(async () => { const before = was; was = JSON.stringify(await where()); return before === was; }, { intervals: [80] }).toBe(true);
+    const tile = (await where())!, box = (await line.boundingBox())!;
     await page.mouse.move(tile.x + tile.width / 2, tile.y + tile.height / 2);
     await page.mouse.down();
     await page.mouse.move(tile.x + tile.width / 2 + 12, tile.y + tile.height / 2 - 12, { steps: 3 });

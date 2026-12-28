@@ -2,7 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks';
 import { useState } from 'react';
 import { MAIN } from '../../content/clip-id.ts';
 import { ButtonLink, Choice, PlayButton } from '../../design/controls.tsx';
-import { Es, PageHeading } from '../../design/Text.tsx';
+import { Page } from '../../design/Sky.tsx';
+import { Es } from '../../design/Text.tsx';
 import { courseWord } from '../../engine/language.ts';
 import { isLearned, isRetained } from '../../engine/memory.ts';
 import { clipUrl } from '../../services/audio.ts';
@@ -33,21 +34,21 @@ export function WordList() {
   });
   const shown = words?.filter((w) => (filter === 'all' || (filter === 'saved' ? w.saved : filter === 'learned' ? w.state !== 'new' : w.state === filter)) && plain(`${w.word.es} ${w.word.en}`).includes(plain(search.trim())));
   return (
-    <div className="column safe-x pt-12 pb-16">
-      <PageHeading title="Your words" className="text-head wide font-bold">Your words</PageHeading>
-      <p className="mt-4 max-w-prose text-soft">Learned means you recalled it on at least two different days. Retained means you still knew it after three weeks away, and probably still do.</p>
+    <Page title="Your words" es="Tus palabras">
+      <div className="column safe-x pt-10 sm:pt-14">
+      <p className="max-w-prose text-soft">Learned means you recalled it on at least two different days. Retained means you still knew it after three weeks away, and probably still do.</p>
       {words?.length === 0
         ? <><p className="mt-8 text-lead">Words appear here as you meet them in lessons.</p><ButtonLink to="/" className="mt-5">Go to Today</ButtonLink></>
         : (
           <>
             <div className="mt-8 flex flex-wrap items-end gap-x-8 gap-y-5">
               <Choice name="filter" legend="Show" options={FILTERS} value={filter} onChange={setFilter} />
-              <label className="block"><span className="block font-semibold">Search</span><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Spanish or English" className="mt-3 min-h-11 w-64 max-w-full rounded-control border border-soft bg-ground px-3 placeholder:text-soft placeholder:opacity-100" /></label>
+              <label className="block"><span className="block font-semibold">Search</span><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Spanish or English" className="mt-3 min-h-11 w-64 max-w-full rounded-control border border-soft bg-card px-3 placeholder:text-soft placeholder:opacity-100" /></label>
             </div>
             <p role="status" className="mt-6 text-soft">{shown ? `${shown.length} ${shown.length === 1 ? 'word' : 'words'}` : 'Loading your words'}</p>
-            <ul className="mt-3 border-t border-line">
+            <ul className="mt-3 rows">
               {shown?.map(({ word, plan, state }) => (
-                <li key={word.es} className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-4 border-b border-line py-2.5">
+                <li key={word.es} className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-4 py-2.5">
                   <PlayButton src={clipUrl(plan.day, MAIN, word.es)} text={word.es} />
                   <p className="leading-snug"><Es className="text-lead! font-bold">{word.es}</Es> <span>{word.en}</span><span className="block text-small text-soft">Day {plan.day}, {state}</span></p>
                   <div className="pt-2"><SaveWord word={word.es} day={plan.day} /></div>
@@ -56,6 +57,7 @@ export function WordList() {
             </ul>
           </>
         )}
-    </div>
+      </div>
+    </Page>
   );
 }

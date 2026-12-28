@@ -7,7 +7,8 @@ import type { VocabItem } from '../../content/schema.ts';
 import type { SyllabusDay, Topic, Word } from '../../content/syllabus-types.ts';
 import { Button, PlayButton } from '../../design/controls.tsx';
 import { Syllables } from '../../design/TapText.tsx';
-import { Es, PageHeading } from '../../design/Text.tsx';
+import { Page } from '../../design/Sky.tsx';
+import { Es } from '../../design/Text.tsx';
 import { pronounce } from '../../language/pronounce.ts';
 import { audio, clipUrl } from '../../services/audio.ts';
 import { isWritten, loadLesson } from '../../services/lessons.ts';
@@ -35,9 +36,9 @@ export function Cards() {
   const shown = useMemo(() => CARDS.filter((c) => (here === 'collected' ? collected.has(c.word.es) : c.word.topic === here)), [here, collected.size]);
   useEffect(() => setOpen(undefined), [here]);
   return (
-    <div className="column safe-x pt-12 pb-16">
-      <PageHeading title="Word cards" className="text-head wide font-bold">Word cards</PageHeading>
-      <p className="mt-3 max-w-prose text-lead">{collected.size ? `${collected.size} of ${CARDS.length} are yours.` : `There are ${CARDS.length} to collect.`} A card becomes yours, and gets its colour, when you still know the word at least a week after you last saw it.</p>
+    <Page title="Word cards" es="Tus tarjetas">
+      <div className="column safe-x pt-10 sm:pt-14">
+      <p className="max-w-prose text-lead">{collected.size ? `${collected.size} of ${CARDS.length} are yours.` : `There are ${CARDS.length} to collect.`} A card becomes yours, and gets its colour, when you still know the word at least a week after you last saw it.</p>
       {LATER > 0 && <p className="mt-2 max-w-prose text-soft">{LATER} more will come with the lessons that aren’t written yet.</p>}
       <nav aria-label="Topics" className="-mx-5 mt-6 flex gap-x-1 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
         {[...TOPICS, 'collected' as const].map((t) => (
@@ -50,8 +51,9 @@ export function Cards() {
           const mine = collected.has(word.es), picture = art[word.es];
           return (
             <li key={word.es} data-phase={plan.phase}>
-              <button type="button" onClick={() => setOpen(i)} className={`@container flex aspect-4/5 w-full flex-col justify-between rounded-control p-3.5 text-left ${mine ? 'bg-field text-on-field hover:opacity-90' : 'border border-line hover:border-soft hover:bg-raised'}`}>
-                {picture ? <Picture body={picture} className={`w-3/5 ${mine ? '' : 'text-soft'}`} /> : <Es className={`text-[34cqw]! leading-none font-extrabold ${mine ? 'text-on-field-soft' : 'text-line'}`}><span aria-hidden="true">{word.es.replace(/^[¿¡]/, '').replace(/^(el|la|los|las) /, '').charAt(0)}</span></Es>}
+              <button type="button" data-sky={mine ? plan.phase : undefined} onClick={() => setOpen(i)} className={`@container relative isolate flex aspect-4/5 w-full flex-col justify-between overflow-hidden p-4 text-left ${mine ? 'rounded-card shadow-[0_18px_34px_-22px_rgb(10_20_50/.7)] transition-transform duration-500 ease-(--ease-spring) hover:-translate-y-1 active:scale-[.98]' : 'tile'}`}>
+                {mine && <><img src={`${import.meta.env.BASE_URL}skies/sky-${plan.phase}.webp`} alt="" className="absolute inset-0 -z-10 size-full object-cover" /><span aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(rgb(8_18_48/.22)_30%,rgb(8_18_48/.72))]" /></>}
+                {picture ? <Picture body={picture} className={`w-3/5 ${mine ? '' : 'text-soft'}`} /> : <Es className={`text-[34cqw]! leading-none font-extrabold ${mine ? 'text-[#fff]' : 'text-line'}`}><span aria-hidden="true">{word.es.replace(/^[¿¡]/, '').replace(/^(el|la|los|las) /, '').charAt(0)}</span></Es>}
                 <span className="leading-tight"><Es className="block font-bold hyphens-auto">{word.es}</Es><span className={`mt-1 block text-small leading-snug ${mine ? 'text-on-field-soft' : 'text-soft'}`}>{word.en}</span><span className="sr-only">{mine ? ', collected' : ''}</span></span>
               </button>
             </li>
@@ -59,7 +61,8 @@ export function Cards() {
         })}
       </ul>
       {open !== undefined && shown[open] && <Full card={shown[open]} picture={art[shown[open].word.es]} mine={collected.has(shown[open].word.es)} onClose={() => setOpen(undefined)} onStep={(by) => setOpen((open + by + shown.length) % shown.length)} />}
-    </div>
+      </div>
+    </Page>
   );
 }
 
@@ -90,7 +93,7 @@ function Full({ card: { word, plan }, picture, mine, onClose, onStep }: { card: 
           <div className="pt-2"><SaveWord word={word.es} day={plan.day} /></div>
         </div>
         <div className="mt-4 flex items-center gap-4"><PlayButton src={src} text={word.es} /><p className="leading-snug"><Syllables text={word.es} /><span className="block font-ipa text-soft">/{sound.ipa}/</span></p></div>
-        {item && <><p className="mt-4 max-w-prose">{item.say}</p><div className="mt-5 border-t border-line pt-5"><Line src={clipUrl(plan.day, SECOND, item.example.es)} es={item.example.es} en={item.example.en} /></div></>}
+        {item && <><p className="mt-4 max-w-prose">{item.say}</p><div className="panel mt-5 px-4 py-4"><Line src={clipUrl(plan.day, SECOND, item.example.es)} es={item.example.es} en={item.example.en} /></div></>}
         <p className="mt-5 text-soft">{mine ? 'Collected: you knew this after a week or more.' : 'Not collected yet.'}</p>
         <div className="mt-6 flex flex-wrap justify-between gap-3">
           <div className="flex gap-3"><Button look="quiet" onClick={() => onStep(-1)}>Previous</Button><Button look="quiet" onClick={() => onStep(1)}>Next</Button></div>

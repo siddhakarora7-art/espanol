@@ -10,7 +10,7 @@ export function Early({ day, what, children, wrap }: { day: number; what: string
   if (status === 'loading') return null;
   if (early || status === 'failed' || reached(day)) return children;
   const notice = (
-    <div className="border-l-4 border-accent pl-5">
+    <div className="note">
       <p className="text-lead font-semibold">{what} opens with Day {Math.min(day, 120)}</p>
       <p className="mt-2 max-w-prose text-soft">
         By then you’ll know most of its words. {isWritten(day) ? '' : 'That lesson isn’t written yet, so '}{isWritten(day) ? 'You can open it now and lean on the translations.' : 'go ahead and lean on the translations.'}

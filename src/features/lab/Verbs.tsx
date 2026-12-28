@@ -38,24 +38,29 @@ export function Verbs() {
     const met = syllabus.days.filter((d) => done.has(d.day)).flatMap((d) => [...d.words.filter((w) => w.pos === 'verb').map((w) => w.es), ...d.introduces.flatMap((c) => syllabus.concepts[c]?.verbs ?? [])]).filter((v) => verbs[v]);
     return met.length > 2 ? [...new Set(met)] : ['hablar', 'comer', 'vivir', 'ser', 'estar', 'tener', 'ir'];
   }, [done]);
-  const choose = (v: string) => { setInf(v); setSearch(''); };
-  const another = () => choose(known.filter((v) => v !== inf)[Math.floor(Math.random() * (known.length - 1))]!);
-  const from = FROM.get(tense);
   // A table you've just looked at proves nothing about your memory, so filling it in isn't counted.
   const seen = useRef(new Set<string>());
+  const choose = (v: string) => { setInf(v); setSearch(''); };
+  const another = () => {
+    // One you haven't just looked at, so that filling it in counts, for as long as there are any.
+    const others = known.filter((v) => v !== inf), fresh = others.filter((v) => !seen.current.has(`${v} ${tense}`));
+    const pool = fresh.length ? fresh : others;
+    choose(pool[Math.floor(Math.random() * pool.length)]!);
+  };
+  const from = FROM.get(tense);
   const here = `${inf} ${tense}`;
   useEffect(() => { if (!filling) seen.current.add(here); }, [here, filling]);
   return (
     <>
       <div className="mt-6 grid gap-x-10 gap-y-6 md:grid-cols-2">
         <div>
-          <label className="block"><span className="block font-semibold">Find a verb</span><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Spanish or English" className="mt-2 min-h-12 w-full rounded-control border border-soft bg-ground px-3 placeholder:text-soft placeholder:opacity-100" /></label>
+          <label className="block"><span className="block font-semibold">Find a verb</span><input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Spanish or English" className="mt-2 min-h-12 w-full rounded-control border border-soft bg-card px-3 placeholder:text-soft placeholder:opacity-100" /></label>
           {search.trim() && (found.length
-            ? <ul aria-label="Verbs found" className="mt-2 border-t border-line">{found.map((v) => <li key={v.inf} className="border-b border-line"><button type="button" onClick={() => choose(v.inf)} className="flex min-h-11 w-full items-center gap-3 text-left hover:bg-raised"><Es className="font-bold">{v.inf}</Es><span className="text-soft">{v.en}</span></button></li>)}</ul>
+            ? <ul aria-label="Verbs found" className="mt-2 rows">{found.map((v) => <li key={v.inf} className=""><button type="button" onClick={() => choose(v.inf)} className="flex min-h-11 w-full items-center gap-3 text-left hover:bg-raised"><Es className="font-bold">{v.inf}</Es><span className="text-soft">{v.en}</span></button></li>)}</ul>
             : <p role="status" className="mt-2 text-soft">No verb like that here. Try its infinitive, such as “comer”.</p>)}
         </div>
         <label className="block"><span className="block font-semibold">Tense</span>
-          <select value={tense} onChange={(e) => setTense(e.target.value as Tense)} className="mt-2 min-h-12 w-full rounded-control border border-soft bg-ground px-3">
+          <select value={tense} onChange={(e) => setTense(e.target.value as Tense)} className="mt-2 min-h-12 w-full rounded-control border border-soft bg-card px-3">
             {TENSES.map((t) => <option key={t} value={t}>{label(t)}{FROM.has(t) ? `, from Day ${FROM.get(t)}` : ''}</option>)}
           </select>
         </label>
@@ -123,7 +128,7 @@ function Fill({ inf, tense, persons, counts, onShown, onNext, onStop }: { inf: s
               <input
                 id={`form-${p}`} lang="es" value={given[p] ?? ''} readOnly={results !== undefined} autoFocus={i === 0} autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false} aria-invalid={result === 'wrong'} aria-describedby={result ? `result-${p}` : undefined}
                 onFocus={(e) => { field.current = e.currentTarget; setActive(p); }} onChange={(e) => setGiven({ ...given, [p]: e.target.value })}
-                className="es min-h-11 w-52 max-w-full rounded-control border border-soft bg-ground px-3 read-only:border-line"
+                className="es min-h-11 w-52 max-w-full rounded-control border border-soft bg-card px-3 read-only:border-line"
               />
               {result && <p id={`result-${p}`} className={result === 'wrong' ? 'text-bad' : 'text-good'}>{result === 'right' ? 'Right' : <>{result === 'nearly' ? 'Nearly' : 'It’s'} <Es className="font-bold">{form}</Es></>}</p>}
             </div>

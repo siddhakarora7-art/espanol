@@ -14,6 +14,7 @@
     "check": "node scripts/check-content.ts",
     "preview:lessons": "node scripts/preview.ts",
     "art": "node scripts/art.ts",
+    "skies": "node scripts/skies.ts",
     "stills": "node scripts/stills.ts",
     "icons": "node scripts/icons.ts",
     "curriculum": "node scripts/write-curriculum.ts",

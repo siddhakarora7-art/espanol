@@ -30,13 +30,13 @@ export function AccentKeys({ target, onInsert }: { target: RefObject<HTMLInputEl
     <div role="group" aria-label="Spanish letters" className="mt-3 flex flex-wrap gap-1.5">
       {KEYS.map((key) => (
         // Keeping focus in the field stops phone keyboards from closing.
-        <button key={key} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => insert(key)} className="es grid size-10 place-items-center rounded-control bg-raised hover:bg-line" lang="es">{key}</button>
+        <button key={key} type="button" onPointerDown={(e) => e.preventDefault()} onClick={() => insert(key)} className="es springy grid size-11 place-items-center rounded-full bg-ink/8 hover:bg-ink/14" lang="es">{key}</button>
       ))}
     </div>
   );
 }
 
-const FIELD = 'es rounded-control border border-soft bg-ground px-3 py-2 text-ink disabled:opacity-100 read-only:border-line';
+const FIELD = 'es rounded-control border border-soft bg-card px-3 py-2 text-ink disabled:opacity-100 read-only:border-line';
 
 /** A line or two of typed text. Enter submits. */
 export function TextAnswer({ value, onChange, onSubmit, locked, spanish, label, describedBy }: {
@@ -68,7 +68,7 @@ export function GapAnswer({ exercise, value, onChange, onSubmit, locked }: { exe
         <input
           ref={ref} value={value} readOnly={locked} autoFocus size={9} aria-label="The missing word" autoCapitalize="none" autoCorrect="off" autoComplete="off" spellCheck={false}
           onChange={(e) => onChange(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) { e.preventDefault(); onSubmit(); } }}
-          className="mx-1 max-w-[60vw] rounded-control border border-soft bg-ground px-2 py-0.5 text-center font-es text-ink [field-sizing:content] min-w-24 read-only:border-line"
+          className="mx-1 max-w-[60vw] rounded-control border border-soft bg-card px-2 py-0.5 text-center font-es text-ink [field-sizing:content] min-w-24 read-only:border-line"
         />
         {after}
       </p>
@@ -99,7 +99,7 @@ export function OptionAnswer({ options, chosen, answer, reveal, onChoose, label 
         return (
           <button
             key={option} type="button" disabled={reveal} aria-pressed={i === chosen} onClick={() => onChoose(i)}
-            className={`flex min-h-13 items-center gap-3 rounded-control border px-4 py-2.5 text-left transition-colors ${right ? 'border-good text-good' : wrong ? 'border-bad text-bad' : i === chosen ? 'border-accent bg-accent text-ground' : `border-soft ${reveal ? 'text-soft' : 'hover:bg-raised'}`}`}
+            className={`option flex min-h-15 items-center gap-3 px-5 py-3 text-left ${right ? 'border-good! bg-good/12! text-good' : wrong ? 'border-bad! bg-bad/12! text-bad' : i === chosen ? 'border-ink! bg-ink! text-ground' : reveal ? 'text-soft' : ''}`}
           >
             <span lang={spanish ? 'es' : undefined} className={spanish ? 'es text-lead!' : ''}>{option}</span>
             {(right || wrong) && <span className="ml-auto shrink-0 text-small font-semibold">{right ? 'Right answer' : 'Your answer'}</span>}
@@ -137,14 +137,14 @@ export function OrderAnswer({ words, value, onChange, locked }: { words: string[
       onDragEnd={(e) => { const p = 'clientX' in e ? e : undefined; if (p) place(index, p.clientX, p.clientY); }}
       onTap={() => { if (!dragged.current) onChange(placed ? value.filter((t) => t !== index) : [...value, index]); }}
       aria-label={`${words[index]}, ${placed ? 'take out' : 'add'}`} lang="es"
-      className="es relative min-h-11 touch-none rounded-control border border-soft bg-raised px-3.5 py-1.5 text-lead! select-none hover:border-ink disabled:border-line"
+      className="es relative min-h-12 touch-none rounded-full border border-ink/14 bg-card px-5 py-1.5 text-lead! shadow-[0_10px_22px_-16px_rgb(10_20_50/.55)] select-none hover:border-ink/50"
     >
       {words[index]}
     </motion.button>
   );
   return (
     <div>
-      <div ref={line} role="group" aria-label="Your sentence" className="flex min-h-16 flex-wrap items-center gap-2 border-b-2 border-soft py-2.5">
+      <div ref={line} role="group" aria-label="Your sentence" className="flex min-h-20 flex-wrap items-center gap-2 rounded-card bg-ink/6 px-4 py-3.5">
         {value.length ? value.map((i) => tile(i, true)) : <p className="text-soft">Tap the words in order, or drag them here.</p>}
       </div>
       {!(locked && value.length === words.length) && (
@@ -188,7 +188,7 @@ export function MatchAnswer({ exercise, onDone, locked }: { exercise: Of<'match'
         return (
           <button
             key={`${text}${i}`} type="button" disabled={done || locked} aria-pressed={chosen} onClick={() => pick(side, i)}
-            className={`flex min-h-13 items-center justify-between gap-2 rounded-control border px-3 py-2 text-left leading-snug transition-colors ${done ? 'border-line text-soft' : wrong ? 'border-bad text-bad' : chosen ? 'border-accent bg-accent text-ground' : 'border-soft hover:bg-raised'}`}
+            className={`option flex min-h-15 items-center justify-between gap-2 px-4 py-2.5 text-left leading-snug ${done ? 'bg-good/10! text-soft' : wrong ? 'border-bad! bg-bad/12! text-bad' : chosen ? 'border-ink! bg-ink! text-ground' : ''}`}
           >
             <span lang={spanish[side] ? 'es' : undefined} className={`min-w-0 wrap-anywhere ${/\p{L}{12}/u.test(text) ? 'hyphens-auto' : ''} ${spanish[side] ? 'es' : ''}`}>{text}</span>
             {done && <Icon name="done" className="size-5 shrink-0 text-good" />}

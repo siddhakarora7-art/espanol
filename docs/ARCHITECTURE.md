@@ -305,6 +305,8 @@ Phase 1 came to 31 MB for 63 minutes of speech. Later phases have longer texts, 
 
 ## 10. Visual design
 
+**Changed in December 2026:** you chose a new direction, above the clouds, with a sky for each phase, glass, large two-voice headlines and scroll-driven movement. Light is now the default. [The design notes](DESIGN.md) describe it. What follows is the original plan, and its pigments, typefaces, tilde and dashboard rules still hold.
+
 **Concept: pigments of the Spanish-speaking world.** Each phase takes its colour from a pigment or material in its history. Colour therefore always tells you where you are in the course.
 
 | Phase | Colour | Origin |

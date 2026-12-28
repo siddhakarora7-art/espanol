@@ -6,7 +6,7 @@ import { MAIN, SECOND } from '../../content/clip-id.ts';
 import { PHASES, phaseOf } from '../../content/phases.ts';
 import type { SyllabusDay } from '../../content/syllabus-types.ts';
 import { Button, ButtonLink, PlayButton } from '../../design/controls.tsx';
-import { Field } from '../../design/Field.tsx';
+import { Sheet, Sky, Words } from '../../design/Sky.tsx';
 import { Es, fit, PageHeading } from '../../design/Text.tsx';
 import { Tilde } from '../../design/Tilde.tsx';
 import { COURSE_DAYS, daysOfPhase, parseDay } from '../../engine/course.ts';
@@ -30,38 +30,39 @@ export function Day() {
   const lesson = `/day/${day}/lesson`;
   return (
     <div data-phase={phase.phase}>
-      <Field phase={phase.phase}>
-        <div className="column safe-x @container pt-8 pb-10  md:pb-12 md:pt-24">
-          <div className="max-w-sm" style={{ viewTransitionName: 'tilde' }}>
-            <Tilde days={daysOfPhase(phase.phase)} done={done} current={day} />
+      <Sky phase={phase.phase} clouds held>
+        <div className="safe-x flex min-h-[min(38rem,78svh)] flex-col items-center justify-center bg-[radial-gradient(58%_56%_at_50%_58%,rgb(8_18_76/.58),transparent)] pt-20 pb-[calc(var(--radius-sheet)+3rem)] text-center md:pt-28">
+          <div className="w-full max-w-60" style={{ viewTransitionName: 'tilde' }}><Tilde days={daysOfPhase(phase.phase)} done={done} current={day} /></div>
+          <div className="@container mt-3 w-full max-w-5xl [--most:5.8rem]" style={fit(plan.title.es.length > plan.title.en.length ? plan.title.es : plan.title.en)}>
+            <p className="voices voice-en"><Words text={plan.title.en} /></p>
+            <PageHeading title={`Day ${day}: ${plan.title.en}`} lang="es" className="voices voice-es"><Words text={plan.title.es} from={180} /></PageHeading>
           </div>
-          <PageHeading title={`Day ${day}: ${plan.title.en}`} lang="es" className="headline mt-1 text-balance [--tallest:min(6.5rem,14svh)]" style={fit(plan.title.es)}>{plan.title.es}</PageHeading>
-          <p className="mt-3 text-title">{plan.title.en}</p>
-          <p className="mt-4 text-on-field-soft">
+          <p className="focus-in mt-5 [text-shadow:0_1px_18px_rgb(8_18_48/.8)]" style={{ animationDelay: '320ms' }}>
             Day {day} of {COURSE_DAYS}, in {phase.name}. {KIND[plan.kind]}{done.has(day) && ', done'}.
           </p>
           {written && (
-            <div className="mt-7 flex flex-wrap gap-3">
-              <ButtonLink to={lesson} look="field">{!begun ? 'Start the lesson' : begun.step === 'finish' ? 'See what you showed' : 'Continue the lesson'}</ButtonLink>
-              {begun && <Button look="field" className="bg-transparent! text-on-field! outline outline-on-field-soft" onClick={() => void restartDay(day).finally(() => navigate(lesson))}>Start it again</Button>}
+            <div className="focus-in mt-7 flex flex-wrap justify-center gap-3" style={{ animationDelay: '420ms' }}>
+              <ButtonLink to={lesson} look="field" className="min-h-14! px-8! text-lead!">{!begun ? 'Start the lesson' : begun.step === 'finish' ? 'See what you showed' : 'Continue the lesson'}</ButtonLink>
+              {begun && <Button look="glass" className="min-h-14! px-8! text-lead!" onClick={() => void restartDay(day).finally(() => navigate(lesson))}>Start it again</Button>}
             </div>
           )}
         </div>
-      </Field>
-      <div className="column safe-x py-12">
-        {!written && <p className="mb-12 max-w-prose border-l-4 border-accent pl-4">This lesson isn’t written yet. Here is what it will cover.</p>}
+      </Sky>
+      <Sheet className="pb-32 md:pb-20">
+      <div className="column safe-x pt-14">
+        {!written && <p className="mb-12 max-w-prose note">This lesson isn’t written yet. Here is what it will cover.</p>}
         <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[5fr_6fr]">
           <Objectives plan={plan} />
           <Hour plan={plan} open={written} />
         </div>
         {plan.words.length > 0 && (
           <section aria-labelledby="words" className="mt-16">
-            <h2 id="words" className="text-title wide font-semibold">New words</h2>
+            <h2 id="words" className="h-big">New words</h2>
             {written
-              ? <Suspense fallback={<p className="mt-5 text-soft">Loading the words</p>}><Words plan={plan} /></Suspense>
+              ? <Suspense fallback={<p className="mt-5 text-soft">Loading the words</p>}><NewWords plan={plan} /></Suspense>
               : (
-                <ul className="mt-5 grid border-t border-line sm:grid-cols-2 sm:gap-x-12">
-                  {plan.words.map((word) => <li key={word.id} className="flex flex-wrap items-baseline gap-x-3 border-b border-line py-2.5"><Es className="font-bold">{word.es}</Es> <span className="text-soft">{word.en}</span></li>)}
+                <ul className="panel mt-6 grid px-5 py-3 sm:grid-cols-2 sm:gap-x-12 sm:px-7">
+                  {plan.words.map((word) => <li key={word.id} className="flex flex-wrap items-baseline gap-x-3 py-2.5"><Es className="font-bold">{word.es}</Es> <span className="text-soft">{word.en}</span></li>)}
                 </ul>
               )}
           </section>
@@ -73,19 +74,20 @@ export function Day() {
           {day < COURSE_DAYS ? <ButtonLink look="quiet" to={`/day/${day + 1}`}>Day {day + 1}</ButtonLink> : <span />}
         </nav>
       </div>
+      </Sheet>
     </div>
   );
 }
 
 /** The day's words with their recordings, sound and an example. */
-function Words({ plan }: { plan: SyllabusDay }) {
+function NewWords({ plan }: { plan: SyllabusDay }) {
   const lesson = use(loadLesson(plan.day));
   return (
-    <ul className="mt-5 grid border-t border-line lg:grid-cols-2 lg:gap-x-12">
+    <ul className="mt-6 grid gap-3 lg:grid-cols-2">
       {lesson.vocabulary.items.map((item) => {
         const word = plan.words.find((w) => w.es === item.word);
         return (
-          <li key={item.word} className="grid grid-cols-[2.75rem_1fr] gap-x-4 gap-y-2 border-b border-line py-4">
+          <li key={item.word} className="panel grid grid-cols-[2.75rem_1fr] gap-x-4 gap-y-2.5 px-5 py-5">
             <PlayButton src={clipUrl(plan.day, MAIN, item.word)} text={item.word} />
             <div>
               <p className="flex flex-wrap items-baseline gap-x-3">

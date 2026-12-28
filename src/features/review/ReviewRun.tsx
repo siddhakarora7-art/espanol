@@ -62,7 +62,7 @@ function Flashcard({ item, label, onGrade, back, again }: { item: Extract<Review
           <p className="font-ipa text-lead text-soft"><span className="sr-only">Sounds like </span>/{pronounce(word.es).ipa}/</p>
         </div>
         {shown && (
-          <div role="status" className="mt-8 border-l-4 border-accent pl-4">
+          <div role="status" className="arrive panel mt-8 px-5 py-5">
             <p className="text-title font-semibold">{word.en}</p>
             <div className="mt-4 flex items-center gap-4">
               <PlayButton src={clipUrl(plan.day, SECOND, about.example.es)} text={about.example.es} />

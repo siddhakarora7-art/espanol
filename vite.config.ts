@@ -32,7 +32,7 @@ export default defineConfig({
       injectManifest: { globPatterns: ['**/*.{html,js,css,woff2,svg,png,webp,txt,md,webmanifest}'] },
       manifest: {
         name: 'ESPAÑOL', short_name: 'ESPAÑOL', description: 'A 120-day Spanish course that runs in your browser, online or offline.',
-        lang: 'en', start_url: './', scope: './', id: './', display: 'standalone', background_color: '#222325', theme_color: '#222325', categories: ['education'],
+        lang: 'en', start_url: './', scope: './', id: './', display: 'standalone', background_color: '#1c4198', theme_color: '#1c4198', categories: ['education'],
         icons: [
           { src: 'icons/192.png', sizes: '192x192', type: 'image/png' },
           { src: 'icons/512.png', sizes: '512x512', type: 'image/png' },

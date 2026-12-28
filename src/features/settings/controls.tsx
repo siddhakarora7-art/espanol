@@ -30,7 +30,7 @@ export function ThemeChoice() {
   return (
     <Choice
       name="theme" legend="Appearance" value={theme} onChange={(value) => preferences.set({ theme: value })}
-      options={[{ value: 'dark', label: 'Dark' }, { value: 'light', label: 'Light' }, { value: 'system', label: 'Match device' }]}
+      options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'system', label: 'Match device' }]}
     />
   );
 }

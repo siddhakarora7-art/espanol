@@ -35,14 +35,14 @@ export function Ideas({ summary }: { summary: Summary }) {
   return (
     <section aria-labelledby="ideas" className="column safe-x grid gap-x-16 gap-y-5 pt-16 lg:grid-cols-[5fr_6fr]">
       <div>
-        <h2 id="ideas" className="text-head font-bold tracking-[-0.045em]">Ideas for today</h2>
+        <h2 id="ideas" className="h-big">Ideas for today</h2>
         <p className="mt-2 max-w-prose text-soft">Chosen from what you need most. Do any of them, or none: tomorrow there’ll be others.</p>
       </div>
       <ul className="overflow-hidden rounded-card bg-raised px-5 sm:px-6">
         {list.map((m) => {
           const done = m.have >= m.of;
           return (
-            <li key={m.id} className="border-b border-line/60 last:border-b-0">
+            <li key={m.id} className="/60 last:border-b-0">
               <Link to={m.to} viewTransition className="group flex min-h-16 items-center gap-4 py-2">
                 <span aria-hidden="true" className={`grid size-6 shrink-0 place-items-center rounded-full ${done ? 'bg-accent text-ground' : 'border-2 border-soft'}`}>{done && <Icon name="done" className="size-5" />}</span>
                 <span className="flex-1 font-semibold transition-transform duration-300 ease-(--ease-glide) group-hover:translate-x-1">{m.text}</span>

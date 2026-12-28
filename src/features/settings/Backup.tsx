@@ -99,7 +99,7 @@ export function RestoreBackup() {
   };
 
   return (
-    <div className="border-t border-line pt-6">
+    <div className="border-t border-line/50 pt-6">
       <h3 className="font-semibold">Restore a backup</h3>
       <p className="mt-1 max-w-prose text-soft">You’ll see what’s in the file before anything changes.</p>
       <input ref={input} type="file" accept=".json,application/json" aria-label="Backup file" hidden onChange={(e) => { const [picked] = e.target.files ?? []; e.target.value = ''; if (picked) void open(picked); }} />
@@ -127,7 +127,7 @@ function Preview({ file, there, here, how, setHow, busy, onRestore, onCancel }: 
     ['Notes and texts', there.notes, here.notes], ['Voice recordings', there.recordings, here.recordings],
   ];
   return (
-    <div className="mt-5 max-w-xl border-l-4 border-accent pl-5">
+    <div className="mt-5 max-w-xl note">
       <p className="font-semibold">Backup from {date(file.savedAt, true)}</p>
       <table className="mt-3 w-full text-left tabular-nums">
         <thead><tr className="border-b border-soft"><td /><th scope="col" className="py-1.5 pr-4 font-semibold">In the file</th>{!fresh && <th scope="col" className="py-1.5 font-semibold">On this device</th>}</tr></thead>
@@ -160,14 +160,14 @@ export function RestorePoints() {
   if (!points?.length) return null;
   const back = (id: number) => backup.goBackTo(id).then(() => setResult('done'), () => setResult('failed'));
   return (
-    <div className="border-t border-line pt-6">
+    <div className="border-t border-line/50 pt-6">
       <h3 className="font-semibold">Undo</h3>
       <p className="mt-1 max-w-prose text-soft">A copy of your progress is kept before each big change. The last three stay here.</p>
-      <ul className="mt-3 max-w-xl border-t border-line">
+      <ul className="mt-3 max-w-xl divide-y divide-line/50">
         {points.map((p) => {
           const { days, answers } = backup.contentsOf(p.rows);
           return (
-            <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-line py-3">
+            <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 py-3">
               <p>{BEFORE[p.before]}<span className="block text-small text-soft">{date(p.at, true)}: {several(days, 'day')} finished, {several(answers, 'answer')}</span></p>
               <Button look="quiet" onClick={() => void back(p.id!)}>Go back to this<span className="sr-only">, {date(p.at, true)}</span></Button>
             </li>

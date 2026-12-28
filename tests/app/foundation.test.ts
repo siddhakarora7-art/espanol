@@ -37,6 +37,10 @@ describe('preferences', () => {
     for (const bad of [null, '', '{oops', 'null', '[]', '"x"', '7']) expect(readPreferences(bad)).toEqual(DEFAULTS);
   });
   it('keeps valid settings beside damaged ones', () => {
+    // Dark was once the default, so a dark setting from then gives way to the new one. A choice made since is kept.
+    expect(readPreferences('{"theme":"dark"}').theme).toBe('light');
+    expect(readPreferences('{"theme":"dark","look":2}').theme).toBe('dark');
+    expect(readPreferences('{"theme":"system"}').theme).toBe('system');
     expect(readPreferences('{"theme":"light","speed":9,"motion":"reduce","welcomed":"yes"}')).toEqual({ ...DEFAULTS, theme: 'light', motion: 'reduce' });
   });
 });
@@ -79,11 +83,15 @@ describe('colour contrast', () => {
       it(`${pigment} is readable in the ${theme} theme`, () => {
         const t = { ...base, ...read(`[data-phase='${phase}']`), ...(theme === 'light' ? read(`[data-theme='light'] [data-phase='${phase}']`) : {}) };
         const pairs = [
-          ...['ink', 'soft', 'accent', 'good', 'bad'].flatMap((text) => [[text, 'ground'], [text, 'raised']]),
+          ...['ink', 'soft', 'accent', 'good', 'bad'].flatMap((text) => [[text, 'ground'], [text, 'raised'], [text, 'card']]),
           ['on-field', 'field'], ['on-field-soft', 'field'],
         ] as [string, string][];
         expect(contrast(t.swatch!, t.ground!), 'swatch on ground').toBeGreaterThanOrEqual(3);
         for (const [text, back] of pairs) expect(contrast(t[text]!, t[back]!), `${text} on ${back}`).toBeGreaterThanOrEqual(4.5);
+        // Answers and notes sit on a wash of their own colour.
+        const wash = (over: string, amount: number, under: string) => `#${[1, 3, 5].map((i) => Math.round(parseInt(over.slice(i, i + 2), 16) * amount + parseInt(under.slice(i, i + 2), 16) * (1 - amount)).toString(16).padStart(2, '0')).join('')}`;
+        for (const under of ['ground', 'card']) for (const [text, over, amount] of [['good', 'good', 0.12], ['bad', 'bad', 0.12], ['ink', 'accent', 0.11], ['soft', 'accent', 0.11], ['soft', 'good', 0.12], ['soft', 'bad', 0.12], ['ink', 'ink', 0.09]] as const)
+          expect(contrast(t[text]!, wash(t[over]!, amount, t[under]!)), `${text} on ${over} over ${under}`).toBeGreaterThanOrEqual(4.5);
       });
     }
   }

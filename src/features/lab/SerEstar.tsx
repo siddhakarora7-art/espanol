@@ -15,13 +15,13 @@ export function SerEstar() {
   const pair = lab.pairs.find((p) => p.word === word)!;
   return (
     <>
-      <p className="mt-3 max-w-prose text-lead"><strong>Ser</strong> says what something is. <strong>Estar</strong> says where it is, or what state it’s in.</p>
+      <p className="max-w-prose text-lead"><strong>Ser</strong> says what something is. <strong>Estar</strong> says where it is, or what state it’s in.</p>
       <Part title="The same word, twice">
         <p className="mb-5 max-w-prose">With some adjectives, changing the verb changes the meaning.</p>
         <Choice name="word" legend="Adjective" value={word} onChange={setWord} options={lab.pairs.map((p) => ({ value: p.word, label: p.word }))} />
         <div className="mt-7 grid gap-x-10 gap-y-6 md:grid-cols-2">
           {([['Ser: what it’s like', pair.ser], ['Estar: how it is now', pair.estar]] as const).map(([name, line]) => (
-            <div key={name} className="border-l-4 border-accent pl-5"><h3 className="mb-3 font-semibold">{name}</h3><Line src={heard(line.es)} es={line.es} en={line.en} /></div>
+            <div key={name} className="note"><h3 className="mb-3 font-semibold">{name}</h3><Line src={heard(line.es)} es={line.es} en={line.en} /></div>
           ))}
         </div>
       </Part>

@@ -5,7 +5,7 @@ import { NotFound } from '../../app/Problems.tsx';
 import { useWorld } from '../../app/world.ts';
 import { phaseOf, WORLD } from '../../content/phases.ts';
 import { Button, ButtonLink, PlayButton } from '../../design/controls.tsx';
-import { Actions, Frame, StepTitle } from '../../design/frame.tsx';
+import { Actions, Frame, Opening, StepTitle } from '../../design/frame.tsx';
 import { Es } from '../../design/Text.tsx';
 import { NextButton } from '../../exercises/Exercise.tsx';
 import { pronounce } from '../../language/pronounce.ts';
@@ -32,8 +32,10 @@ export function ScenePage() {
   const talk = world.talks.find((t) => t.id === scene.talk)!;
   return (
     <Frame phase={phaseOf(scene.day)} leaveTo="/world" leave="Leave" label="Place" wide>
-      <StepTitle lang="es" className="font-es text-head font-extrabold">{scene.title.es}</StepTitle>
-      <p className="mt-2 mb-6 max-w-prose">{scene.setting}</p>
+      <Opening>
+        <div className="flex flex-wrap items-baseline gap-x-5"><p className="h-big">{scene.title.en}</p><StepTitle lang="es" className="voice-es text-[clamp(2.2rem,1.6rem+2.5vw,3.6rem)]! outline-none">{scene.title.es}</StepTitle></div>
+        <p className="mt-3 max-w-prose leading-snug">{scene.setting}</p>
+      </Opening>
       <Early key={scene.id} day={scene.day} what="This place"><Visit scene={scene} talk={{ id: talk.id, name: talk.title.en }} /></Early>
     </Frame>
   );
@@ -92,7 +94,7 @@ function Visit({ scene, talk }: { scene: Scene; talk: { id: string; name: string
             <div key={object.id} className="arrive">
               <p role="status"><Es className="text-title! leading-tight font-bold">{object.es}</Es><span className="block text-lead">{object.en}</span></p>
               <div className="mt-3 flex items-center gap-3"><PlayButton src={src(object.es)} text={object.es} /><p className="font-ipa text-soft"><span className="sr-only">Sounds like </span>/{pronounce(object.es).ipa}/</p></div>
-              <div className="mt-5 border-t border-line pt-4"><Line src={src(object.example.es)} es={object.example.es} en={object.example.en} tap /></div>
+              <div className="panel mt-5 px-4 py-4"><Line src={src(object.example.es)} es={object.example.es} en={object.example.en} tap /></div>
             </div>
           )
           : <p className="max-w-prose text-lead">Press anything with a dot to hear its name. When you’ve looked around, see if you can find what people ask for.</p>)}
@@ -104,7 +106,7 @@ function Visit({ scene, talk }: { scene: Scene; talk: { id: string; name: string
             <div className="mt-2 grid grid-cols-[2.75rem_1fr] items-center gap-x-4"><PlayButton src={ask} text={task.es} hidden={!solved} /><Es className="text-lead! leading-snug font-bold">{task.es}</Es></div>
             {!solved && <p className="mt-4 text-soft">Press what they mean in the picture.</p>}
             {solved && (
-              <div role="status" className={`mt-5 border-l-4 pl-4 ${first === task.find ? 'border-good' : 'border-bad'}`}>
+              <div role="status" className={`mt-5 arrive rounded-card px-5 py-4 ${first === task.find ? 'bg-good/12' : 'bg-bad/12'}`}>
                 <p className={`font-semibold ${first === task.find ? 'text-good' : 'text-bad'}`}>{first === task.find ? 'Right' : 'Not quite'}: <Es>{target.es}</Es>, {target.en}</p>
                 <p className="mt-1 text-soft">{task.en}</p>
                 <p className="mt-2">{task.why}</p>
@@ -114,7 +116,7 @@ function Visit({ scene, talk }: { scene: Scene; talk: { id: string; name: string
         )}
         {mode === 'found' && (
           <div role="status" className="arrive">
-            <p className="text-title wide font-semibold">{right === scene.tasks.length ? 'You found everything' : `${right} of ${scene.tasks.length} at the first try`}</p>
+            <p className="h-mid">{right === scene.tasks.length ? 'You found everything' : `${right} of ${scene.tasks.length} at the first try`}</p>
             <p className="mt-2 max-w-prose">Now talk to someone here: {talk.name.charAt(0).toLowerCase() + talk.name.slice(1)}.</p>
           </div>
         )}
@@ -155,7 +157,7 @@ function Picture({ scene, note, near, mark, onPick }: { scene: Scene; note: Reac
     <div className="min-w-0">
       <div className="relative">
       <div ref={slide} className="-mx-5 overflow-x-auto overflow-y-hidden overscroll-x-contain sm:mx-0" tabIndex={-1}>
-        <div data-picture className="relative aspect-8/5 w-full min-w-[44rem] overflow-hidden bg-raised sm:rounded-control">
+        <div data-picture className="relative aspect-8/5 w-full min-w-[44rem] overflow-hidden bg-raised sm:rounded-card">
           {/* The still picture shows at once, and stays if 3D isn't available. */}
           {scene.deep && !(deep && drawn) && <img src={`${import.meta.env.BASE_URL}scenes/${scene.id}.webp`} alt="" className="absolute inset-0 size-full" />}
           <Fallback key={String(flat)} onFail={() => setFlat(true)}>

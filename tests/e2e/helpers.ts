@@ -19,7 +19,7 @@ export async function enter(page: Page, { done = 0, route = '/', theme = 'dark' 
   // The phases appear once the app has opened its database.
   await expect(page.getByRole('button', { name: /Foundations/ })).toBeVisible();
   await page.evaluate(async ({ done, theme }) => {
-    localStorage.setItem('espanol.preferences', JSON.stringify({ theme, welcomed: true }));
+    localStorage.setItem('espanol.preferences', JSON.stringify({ look: 2, theme, welcomed: true }));
     await new Promise<void>((resolve, reject) => {
       const open = indexedDB.open('espanol');
       open.onerror = () => reject(open.error);
@@ -60,9 +60,9 @@ export async function seed(page: Page, tables: Record<string, object[]>) {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 }
 
-/** Everything axe finds wrong with the page, once it has stopped moving. */
+/** Everything axe finds wrong with the page, once everything but the clouds has stopped moving. */
 export async function axeProblems(page: Page) {
-  await page.evaluate(() => Promise.allSettled(document.getAnimations().map((a) => a.finished)));
+  await page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity).map((a) => a.finished)));
   const { violations } = await new AxeBuilder({ page }).analyze();
   return violations.map((v) => `${v.id}: ${v.nodes.map((n) => `${n.target} ${n.failureSummary}`).join(' | ')}`);
 }

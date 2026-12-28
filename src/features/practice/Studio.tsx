@@ -6,7 +6,8 @@ import type { DayLesson } from '../../content/schema.ts';
 import { Button, ButtonLink, Choice, PlayButton } from '../../design/controls.tsx';
 import { Icon } from '../../design/Icon.tsx';
 import { TapText } from '../../design/TapText.tsx';
-import { Es, PageHeading } from '../../design/Text.tsx';
+import { Page } from '../../design/Sky.tsx';
+import { Es } from '../../design/Text.tsx';
 import { audio, clipUrl } from '../../services/audio.ts';
 import { db, type Recording } from '../../services/db.ts';
 import { isWritten, loadLesson } from '../../services/lessons.ts';
@@ -14,7 +15,7 @@ import { preferences } from '../../services/preferences.ts';
 import { planOf } from '../day/outline.ts';
 import { Speak, useClip, WordByWord } from '../speaking/Speak.tsx';
 
-const H2 = 'text-title wide font-semibold';
+const H2 = 'h-mid';
 
 export function Studio() {
   const { progress, status } = useCourse();
@@ -22,15 +23,15 @@ export function Studio() {
   const [picked, setPicked] = useState<number>();
   const day = picked ?? days.at(-1);
   return (
-    <div className="column safe-x pt-12 pb-16">
-      <PageHeading title="Speaking" className="text-head wide font-bold">Speaking</PageHeading>
-      <p className="mt-4 max-w-prose text-soft">Record yourself, compare, repeat. You judge how you sound. Judging pronunciation reliably would mean sending your voice to an outside service, so this app doesn’t try.</p>
+    <Page title="Speaking" es="A hablar">
+      <div className="column safe-x pt-10 sm:pt-14">
+      <p className="max-w-prose text-soft">Record yourself, compare, repeat. You judge how you sound. Judging pronunciation reliably would mean sending your voice to an outside service, so this app doesn’t try.</p>
       {day === undefined
         ? status !== 'loading' && <><p className="mt-8 text-lead">Lines and conversations appear here once you’ve started a lesson.</p><ButtonLink to="/" className="mt-5">Go to Today</ButtonLink></>
         : (
           <>
             <label className="mt-8 block"><span className="block font-semibold">Practise from</span>
-              <select value={day} onChange={(e) => setPicked(Number(e.target.value))} className="mt-3 min-h-12 w-full max-w-md rounded-control border border-soft bg-ground px-3">
+              <select value={day} onChange={(e) => setPicked(Number(e.target.value))} className="mt-3 min-h-12 w-full max-w-md rounded-control border border-soft bg-card px-3">
                 {days.map((d) => <option key={d} value={d}>Day {d}: {planOf(d).title.en}</option>)}
               </select>
             </label>
@@ -38,7 +39,8 @@ export function Studio() {
           </>
         )}
       <Recordings />
-    </div>
+      </div>
+    </Page>
   );
 }
 
@@ -50,11 +52,11 @@ function FromDay({ day }: { day: number }) {
     <>
       <section aria-labelledby="lines" className="mt-12">
         <h2 id="lines" className={H2}>Say a line</h2>
-        <ul className="mt-5 border-t border-line">
+        <ul className="mt-5 rows">
           {lines.map((line) => {
             const src = clipUrl(day, MAIN, line.es);
             return (
-              <li key={line.id} className="border-b border-line py-3">
+              <li key={line.id} className="py-3">
                 <div className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-4">
                   <PlayButton src={src} text={line.es} />
                   <div className="leading-snug"><TapText es={line.es} className="text-lead!" /><p className="text-soft">{line.en}</p></div>
@@ -108,7 +110,7 @@ function TakePart({ day, listening }: { day: number; listening: DayLesson['liste
             <Button className="mt-6" onClick={() => go(0)}><Icon name="play" className="size-5" />Start the conversation</Button>
           </>
         ) : (
-          <div className="mt-6 border-l-4 border-accent pl-4">
+          <div className="mt-6 note">
             <div role="status">
               {line
                 ? <>
@@ -139,7 +141,7 @@ function Recordings() {
     <section aria-labelledby="recordings" className="mt-14">
       <h2 id="recordings" className={H2}>Your recordings</h2>
       <p className="mt-3 max-w-prose text-soft">The latest take of each line, kept only on this device. {list.length} {list.length === 1 ? 'recording takes' : 'recordings take'} up {size < 0.1 ? 'less than 0.1' : size.toFixed(1)} MB.</p>
-      <ul className="mt-5 border-t border-line">{list.map((r) => <Row key={r.key} recording={r} />)}</ul>
+      <ul className="mt-5 rows">{list.map((r) => <Row key={r.key} recording={r} />)}</ul>
       <div className="mt-5 flex flex-wrap items-center gap-3">
         {sure
           ? <><p>Delete all of them? This can’t be undone.</p><Button onClick={() => { void db.recordings.clear().catch(() => {}); setSure(false); }}>Delete all</Button><Button look="quiet" onClick={() => setSure(false)}>Keep them</Button></>
@@ -152,7 +154,7 @@ function Recordings() {
 function Row({ recording: r }: { recording: Recording }) {
   const src = useClip(r);
   return (
-    <li className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-4 border-b border-line py-2.5">
+    <li className="grid grid-cols-[2.75rem_1fr_auto] items-center gap-x-4 py-2.5">
       {src && <PlayButton src={src} text={`your recording, Day ${r.day}`} />}
       <p className="leading-snug">{r.key.includes(':respond') ? r.es : <Es className="text-lead!">{r.es}</Es>}<span className="block text-small text-soft">Day {r.day}, {new Date(r.at).toLocaleDateString('en', { day: 'numeric', month: 'long' })}</span></p>
       <button type="button" onClick={() => void db.recordings.delete(r.key).catch(() => {})} className="min-h-11 px-1 text-soft underline underline-offset-4">Delete<span className="sr-only"> this recording</span></button>

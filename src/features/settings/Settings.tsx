@@ -1,15 +1,15 @@
 import { useEffect, type ReactNode } from 'react';
 import { useParams } from 'react-router';
 import { ButtonLink } from '../../design/controls.tsx';
-import { PageHeading } from '../../design/Text.tsx';
+import { Page } from '../../design/Sky.tsx';
 import { RestoreBackup, RestorePoints, SaveBackup } from './Backup.tsx';
 import { MotionChoice, ProtectProgress, SoundCheck, ThemeChoice } from './controls.tsx';
 import { InstallApp, OfflineUse } from './device.tsx';
 import { Reports, VoiceChoice } from './more.tsx';
 
 const Section = ({ id, title, children }: { id: string; title: string; children: ReactNode }) => (
-  <section aria-labelledby={id} className="grid gap-x-12 gap-y-5 border-t border-line py-10 lg:grid-cols-[16rem_1fr]">
-    <h2 id={id} tabIndex={-1} className="scroll-mt-8 text-title wide font-semibold focus:outline-none">{title}</h2>
+  <section aria-labelledby={id} className="panel mb-4 grid gap-x-12 gap-y-5 px-5 py-7 sm:px-8 sm:py-9 lg:grid-cols-[15rem_1fr]">
+    <h2 id={id} tabIndex={-1} className="scroll-mt-28 h-mid focus:outline-none">{title}</h2>
     <div className="space-y-8">{children}</div>
   </section>
 );
@@ -23,8 +23,8 @@ export function Settings() {
     heading.scrollIntoView();
   }, [section]);
   return (
-    <div className="column safe-x pt-12 pb-16">
-      <PageHeading title="Settings" className="mb-10 text-head wide font-bold">Settings</PageHeading>
+    <Page title="Settings" es="A tu gusto">
+      <div className="column safe-x pt-8 sm:pt-12">
       <Section id="sound" title="Sound"><SoundCheck /><VoiceChoice /></Section>
       <Section id="look" title="Look"><ThemeChoice /><MotionChoice /></Section>
       <Section id="progress" title="Your progress">
@@ -44,6 +44,7 @@ export function Settings() {
         </p>
         <ButtonLink to="/welcome" look="quiet">See the introduction again</ButtonLink>
       </Section>
-    </div>
+      </div>
+    </Page>
   );
 }
